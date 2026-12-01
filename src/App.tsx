@@ -45,6 +45,7 @@ import {
   UserSession,
 } from './utils/playerAuth';
 import { AuthModal } from './components/AuthModal';
+import { CrossCrimeButton } from './components/CrossCrimeButton';
 import { useCloudSave } from './hooks/useCloudSave';
 
 export default function App() {
@@ -380,6 +381,18 @@ export default function App() {
     ((window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
       (window.navigator as unknown as { standalone?: boolean }).standalone === true);
 
+  // Check if any modal, popup, or outro overlay is active (excludes non-blocking corner toasts)
+  const isAnyModalOrOverlayOpen =
+    showHelpModal ||
+    showCongratulationsModal ||
+    showCooldownModal ||
+    showSubscriptionModal ||
+    showAddToDeviceModal ||
+    showSyncModal ||
+    showAuthModal ||
+    showOutro ||
+    isReplayingOutro;
+
   return (
     <div className="min-h-screen bg-[#070709] text-[#f5f5f5] flex flex-col font-sans selection:bg-red-600 selection:text-white relative overflow-x-hidden">
       {/* Creepy Drifting Dark Mist & Blizzard Background */}
@@ -614,6 +627,11 @@ export default function App() {
           isStandalone={isStandalone}
           onOpenGuide={triggerAddToDevice}
         />
+      )}
+
+      {/* Floating CrossCrime Button (landing view only, hidden when any modal/overlay is open) */}
+      {currentView === 'how_to_play' && !isAnyModalOrOverlayOpen && (
+        <CrossCrimeButton />
       )}
     </div>
   );

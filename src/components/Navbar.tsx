@@ -5,6 +5,7 @@ import { formatTime } from '../utils/storage';
 import { InvestignitoLogo } from './InvestignitoLogo';
 import { toggleFullScreen, isCurrentlyFullScreen } from '../utils/pwa';
 import { ENABLE_ADD_TO_DEVICE } from '../config/features';
+import { ExtraGamesMenu } from './ExtraGamesMenu';
 
 interface NavbarProps {
   currentView: ViewMode;
@@ -177,6 +178,9 @@ export const Navbar: React.FC<NavbarProps> = ({
               </button>
             )}
 
+            {/* Extra Games Dropdown Menu (Case Detail View desktop) */}
+            <ExtraGamesMenu className="hidden sm:block" />
+
             {/* Manage Subscription - hidden on mobile, shown on desktop */}
             <a
               id="nav-subscription-link"
@@ -285,7 +289,10 @@ export const Navbar: React.FC<NavbarProps> = ({
           </div>
         ) : (
           /* Landing View (how_to_play) Right Header: clean, compact, no overflow */
-          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
+            {/* Extra Games Dropdown Menu on the very top */}
+            <ExtraGamesMenu />
+
             {/* Desktop Subscription Link */}
             <a
               id="nav-subscription-link"
@@ -305,7 +312,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               <button
                 type="button"
                 onClick={onOpenSync}
-                className="flex items-center justify-center gap-1.5 text-xs font-mono font-bold uppercase tracking-wider text-neutral-200 hover:text-white min-w-[44px] min-h-[44px] sm:min-w-0 sm:min-h-0 px-2.5 sm:px-3 py-1.5 rounded-lg sm:rounded bg-neutral-900/90 border border-emerald-500/50 hover:border-emerald-400 hover:bg-neutral-800 transition-all cursor-pointer shadow-sm shadow-emerald-950/40 shrink-0 group"
+                className="flex items-center justify-center gap-1.5 text-xs font-mono font-bold uppercase tracking-wider text-neutral-200 hover:text-white w-8 h-8 sm:w-auto sm:h-auto px-2 sm:px-3 py-1 sm:py-1.5 rounded-lg sm:rounded bg-neutral-900/90 border border-emerald-500/50 hover:border-emerald-400 hover:bg-neutral-800 transition-all cursor-pointer shadow-sm shadow-emerald-950/40 shrink-0 group"
                 title="Backup or transfer case progress to another device"
                 aria-label="Backup and Sync Progress"
               >
@@ -319,7 +326,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               <button
                 type="button"
                 onClick={onOpenAuth}
-                className={`flex items-center justify-center gap-1.5 text-xs font-mono font-bold uppercase tracking-wider min-w-[44px] min-h-[44px] sm:min-w-0 sm:min-h-0 px-2.5 sm:px-3 py-1.5 rounded-lg sm:rounded border transition-all cursor-pointer shadow-sm shrink-0 group ${
+                className={`flex items-center justify-center gap-1.5 text-xs font-mono font-bold uppercase tracking-wider w-8 h-8 sm:w-auto sm:h-auto px-2 sm:px-3 py-1 sm:py-1.5 rounded-lg sm:rounded border transition-all cursor-pointer shadow-sm shrink-0 group ${
                   isMaster || currentDetectiveName?.toLowerCase() === 'ramazan'
                     ? 'bg-amber-950/80 border-amber-500/80 text-amber-300 hover:border-amber-400 shadow-[0_0_15px_rgba(245,158,11,0.35)]'
                     : currentDetectiveName
@@ -365,7 +372,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             <button
               type="button"
               onClick={() => onOpenHelp()}
-              className="flex sm:hidden items-center justify-center w-11 h-11 rounded-lg bg-neutral-900 border border-neutral-700 text-neutral-300 hover:text-white hover:bg-neutral-800 transition-colors cursor-pointer touch-manipulation active:scale-95"
+              className="flex sm:hidden items-center justify-center w-8 h-8 rounded-lg bg-neutral-900 border border-neutral-700 text-neutral-300 hover:text-white hover:bg-neutral-800 transition-colors cursor-pointer touch-manipulation active:scale-95"
               title="Field Rules & Instructions"
               aria-label="Field Rules & Instructions"
             >
