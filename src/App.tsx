@@ -180,7 +180,7 @@ export default function App() {
   const allProgressRef = useRef(allProgress);
   allProgressRef.current = allProgress;
 
-  // Auto-detect 1-click restore link in URL (?restore=... or ?sync=...) & Shopify customer credentials
+  // Auto-detect 1-click restore link in URL (?restore=... or ?sync=...)
   useEffect(() => {
     if (typeof window === 'undefined') return;
     try {
@@ -190,36 +190,6 @@ export default function App() {
         setIncomingSyncCode(code);
         setSyncModalMode('restore');
         setShowSyncModal(true);
-      }
-
-      // Detect Shopify customer params passed from store page or iframe
-      const paramEmail = (params.get('customer_email') || params.get('email') || '').toLowerCase().trim();
-      const paramUser = (params.get('customer') || params.get('username') || params.get('user') || '').toLowerCase().trim();
-      const isShopifyLoggedIn = params.get('logged_in') === 'true' || params.get('logged_in') === '1' || params.get('shop_login') === '1';
-
-      if (paramEmail || paramUser || isShopifyLoggedIn) {
-        const targetId = paramEmail || paramUser || 'detective';
-        const isMaster =
-          targetId === 'payerbol@gmail.com' ||
-          targetId === 'ramazan@corexbooks.com' ||
-          targetId === 'ramazan@investignito.master' ||
-          targetId === 'ramazan';
-
-        const existingSession = getUserSession();
-        if (!existingSession) {
-          const newSession: UserSession = {
-            username: isMaster ? 'ramazan' : (paramUser || targetId.split('@')[0]),
-            email: paramEmail || (isMaster ? 'payerbol@gmail.com' : ''),
-            password: isMaster ? 'cloudsian123' : '',
-            isMaster,
-            loggedInAt: Date.now(),
-          };
-          saveUserSession(newSession);
-          setUserSession(newSession);
-        }
-      }
-
-      if (code || paramEmail || paramUser || isShopifyLoggedIn) {
         const cleanUrl = window.location.origin + window.location.pathname;
         window.history.replaceState({}, document.title, cleanUrl);
       }
