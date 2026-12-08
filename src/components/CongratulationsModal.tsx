@@ -58,6 +58,8 @@ export const CongratulationsModal: React.FC<CongratulationsModalProps> = ({
   const isCase3 = caseItem.id === 'case-3';
   const isCase4 = caseItem.id === 'case-4';
   const isCase5 = caseItem.id === 'case-5';
+  const isCase6 = caseItem.id === 'case-006' || caseItem.id === 'case-6';
+  const isCase7 = caseItem.id === 'case-007' || caseItem.id === 'case-7';
   const hasOutro = Boolean(CASE_OUTROS[caseItem.id]);
 
   return (
@@ -75,7 +77,13 @@ export const CongratulationsModal: React.FC<CongratulationsModalProps> = ({
             <Trophy className="w-8 h-8 animate-bounce" />
           </div>
           <span className="text-xs font-mono font-black uppercase tracking-widest text-emerald-400 block mb-1">
-            {isCase5 ? 'GRANDMASTER INVESTIGATION SOLVED • ALL CASES COMPLETE' : 'CASE CLOSED • CULPRIT APPREHENDED'}
+            {isCase7
+              ? 'LEGENDARY INVESTIGATION SOLVED • ALL CASES COMPLETE'
+              : isCase6
+              ? 'GRANDMASTER+ INVESTIGATION SOLVED'
+              : isCase5
+              ? 'GRANDMASTER INVESTIGATION SOLVED'
+              : 'CASE CLOSED • CULPRIT APPREHENDED'}
           </span>
           <h2 className="text-xl sm:text-2xl md:text-3xl font-black font-display uppercase tracking-tight text-white break-words">
             Congratulations, Detective!
@@ -199,6 +207,36 @@ export const CongratulationsModal: React.FC<CongratulationsModalProps> = ({
                 className="w-full sm:w-auto px-4 py-2 rounded-lg bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-400 hover:to-yellow-400 text-black font-mono font-black text-xs uppercase tracking-wider transition-all shadow-md flex items-center justify-center gap-1.5 cursor-pointer shrink-0"
               >
                 <span>Launch Case 6</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </button>
+            )}
+          </div>
+        )}
+
+        {/* Case 7 Unlock Banner for Case 6 completion */}
+        {isCase6 && (
+          <div className="bg-gradient-to-r from-amber-950/90 via-neutral-950 to-neutral-950 border-2 border-amber-500/80 p-4 rounded-xl mb-6 shadow-xl flex flex-col sm:flex-row items-center justify-between gap-3 shadow-[0_0_25px_rgba(245,158,11,0.25)]">
+            <div className="flex items-center gap-3 text-left">
+              <div className="w-10 h-10 rounded-lg bg-amber-500/20 border border-amber-500 flex items-center justify-center text-amber-400 shrink-0 shadow-lg">
+                <Unlock className="w-5 h-5 animate-pulse" />
+              </div>
+              <div>
+                <span className="text-[10px] font-mono font-black uppercase tracking-widest text-amber-400 block">
+                  LEGENDARY CASE UNLOCKED: CASE 7
+                </span>
+                <h4 className="text-xs sm:text-sm font-black text-white uppercase tracking-tight">
+                  Case 7: The Avalanche at Kestrel Peak
+                </h4>
+              </div>
+            </div>
+            {onGoToNextCase && (
+              <button
+                id="modal-launch-case-7-btn"
+                type="button"
+                onClick={() => onGoToNextCase('case-007')}
+                className="w-full sm:w-auto px-4 py-2 rounded-lg bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-400 hover:to-yellow-400 text-black font-mono font-black text-xs uppercase tracking-wider transition-all shadow-md flex items-center justify-center gap-1.5 cursor-pointer shrink-0"
+              >
+                <span>Launch Case 7</span>
                 <ArrowRight className="w-3.5 h-3.5" />
               </button>
             )}

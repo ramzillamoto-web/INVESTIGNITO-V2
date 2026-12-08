@@ -355,6 +355,71 @@ export function evaluateSuspectForClue(
     }
   }
 
+  if (caseId === 'case-007' || caseId === 'case-7') {
+    switch (clueNumber) {
+      case 1:
+        // Clue #1: NAME CONTAINS AT LEAST ONE LETTER FROM THE WORD "SNOW" — S, N, O OR W (CROSS IF IT HAS NONE)
+        return /[snow]/i.test(name) ? 'unaffected' : 'should_cross';
+
+      case 2:
+        // Clue #2: NAME HAS 5, 6 OR 7 LETTERS (CROSS IF SHORTER OR LONGER)
+        return name.length >= 5 && name.length <= 7 ? 'unaffected' : 'should_cross';
+
+      case 3:
+        // Clue #3: NAME DOES NOT START WITH A VOWEL — A, E, I, O, U (CROSS ANY NAME STARTING WITH ONE)
+        return /^[aeiou]/i.test(name) ? 'should_cross' : 'unaffected';
+
+      case 4:
+        // Clue #4: NO LETTER APPEARS TWICE IN THE NAME (E.G. MARK ✓ · ANNA ✗ · ROBERT ✗)
+        {
+          const lower = name.toLowerCase();
+          for (let i = 0; i < lower.length; i++) {
+            if (lower.indexOf(lower[i]) !== lower.lastIndexOf(lower[i])) {
+              return 'should_cross';
+            }
+          }
+          return 'unaffected';
+        }
+
+      case 5:
+        // Clue #5: THE NAME DIRECTLY ABOVE CONTAINS AN "E" (ROW 1 = CROSS · CROSSED NAMES COUNT)
+        {
+          if (suspect.row === 1) return 'should_cross';
+          const suspectsList = allSuspects || [];
+          const aboveSuspect = suspectsList.find(
+            (s) => s.pageNumber === suspect.pageNumber && s.col === suspect.col && s.row === suspect.row - 1
+          );
+          if (!aboveSuspect || !/e/i.test(aboveSuspect.name)) {
+            return 'should_cross';
+          }
+          return 'unaffected';
+        }
+
+      case 6:
+        // Clue #6: CROSS OUT ANY NAME THAT IS THE ONLY ONE ON ITS PAGE STARTING WITH THAT LETTER (E.G. QUINCY IS THE ONLY "Q" → CROSS · LINDA & LIZ BOTH START WITH "L" → KEEP BOTH · CROSSED NAMES COUNT)
+        {
+          const firstChar = name[0]?.toUpperCase();
+          const suspectsList = allSuspects || [];
+          const hasPartner = suspectsList.some(
+            (s) => s.id !== suspect.id && s.pageNumber === suspect.pageNumber && s.name[0]?.toUpperCase() === firstChar
+          );
+          return hasPartner ? 'unaffected' : 'should_cross';
+        }
+
+      case 7:
+        // Clue #7: CROSS OUT ANY NAME THAT APPEARS MORE THAN ONCE IN THE WHOLE LEDGER — CROSS EVERY COPY (ALL 30 PAGES · CROSSED NAMES COUNT)
+        {
+          const nameLower = name.toLowerCase();
+          const suspectsList = allSuspects || [];
+          const occurrences = suspectsList.filter((s) => s.name.toLowerCase() === nameLower).length;
+          return occurrences > 1 ? 'should_cross' : 'unaffected';
+        }
+
+      default:
+        return 'unaffected';
+    }
+  }
+
   return 'unaffected';
 }
 
