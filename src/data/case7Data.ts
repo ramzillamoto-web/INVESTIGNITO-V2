@@ -197,5 +197,5 @@ export const CASE_7_DATA: CaseData = {
   },
   solutionBrief:
     'Gideon struck down Professor Ambrose Thorne beneath the great telescope at 2:00 AM just as the avalanche cut off Kestrel Peak. He incinerated the star charts in the grate and blended back into the 1,800-name observatory guest book across 30 pages, counting on the mountain blizzard to hide his identity until the 7 deduction rules isolated his position at Page 23, Row 11, Column 3.',
-  imageUrl: '/images/case-7-scene.jpg'
+  imageUrl: '/assets/aistudio/Gemini_Generated_Image_s3dyxes3dyxes3dy_8165f266.jpg'
 };

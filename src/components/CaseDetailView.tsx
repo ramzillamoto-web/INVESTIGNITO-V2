@@ -92,6 +92,10 @@ export const CaseDetailView: React.FC<CaseDetailViewProps> = ({
   const [showDetails, setShowDetails] = useState<boolean>(false);
   const [highlightedClueRule, setHighlightedClueRule] = useState<number | null>(null);
 
+  const isCase7 = caseItem.id === 'case-007' || caseItem.id === 'case-7';
+  const isCase6 = caseItem.id === 'case-006' || caseItem.id === 'case-6';
+  const isCase5 = caseItem.id === 'case-5';
+
   const activeColorConfig = useMemo(() => {
     return BRIGHT_MARKING_COLORS.find((c) => c.id === selectedColor) || BRIGHT_MARKING_COLORS[0];
   }, [selectedColor]);
@@ -535,11 +539,11 @@ export const CaseDetailView: React.FC<CaseDetailViewProps> = ({
 
     return (
       <div className="max-w-3xl mx-auto px-4 py-16 text-center space-y-6 animate-fade-in bg-[#0a0a0a] min-h-[70vh] flex flex-col items-center justify-center">
-        <div className="w-20 h-20 rounded-2xl bg-amber-950/80 border-2 border-amber-600 flex items-center justify-center text-amber-400 shadow-2xl mx-auto">
+        <div className={`w-20 h-20 rounded-2xl ${isCase7Target ? 'bg-purple-950/80 border-2 border-purple-500 text-purple-400' : 'bg-amber-950/80 border-2 border-amber-600 text-amber-400'} flex items-center justify-center shadow-2xl mx-auto`}>
           <Lock className="w-10 h-10" />
         </div>
         <div className="space-y-3">
-          <span className="px-3.5 py-1 rounded bg-amber-950/90 border border-amber-700 text-amber-300 font-mono text-xs font-black uppercase tracking-widest inline-block">
+          <span className={`px-3.5 py-1 rounded ${isCase7Target ? 'bg-purple-950/90 border border-purple-700 text-purple-300' : 'bg-amber-950/90 border border-amber-700 text-amber-300'} font-mono text-xs font-black uppercase tracking-widest inline-block`}>
             {isCase7Target
               ? 'RESTRICTED ACCESS • SOLVE CASE 6 FIRST'
               : isCase6Target
@@ -758,12 +762,16 @@ export const CaseDetailView: React.FC<CaseDetailViewProps> = ({
   return (
     <div className="max-w-7xl mx-auto px-2.5 sm:px-4 py-4 sm:py-8 space-y-4 sm:space-y-6 bg-[#0a0a0a] text-[#f5f5f5]">
       {/* 1. Case Premise & Atmosphere Banner */}
-      <div className="bg-neutral-900 border-2 border-neutral-800 rounded-xl p-3.5 sm:p-6 lg:p-8 relative overflow-hidden shadow-2xl">
+      <div className={`bg-neutral-900 border-2 ${isCase7 ? 'border-purple-500 shadow-[0_0_35px_rgba(168,85,247,0.3)] ring-1 ring-purple-400/50' : 'border-neutral-800'} rounded-xl p-3.5 sm:p-6 lg:p-8 relative overflow-hidden shadow-2xl`}>
         <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-3.5 sm:gap-6">
           <div className="space-y-1.5 sm:space-y-3 flex-1 min-w-0">
             {/* Top metadata tags: on mobile, show only CASE N chip and status chip */}
             <div className="flex flex-wrap items-center gap-1.5 sm:gap-2.5">
-              <span className="px-2 sm:px-3 py-0.5 sm:py-1 rounded text-[10px] sm:text-xs font-mono font-black uppercase tracking-wider sm:tracking-widest bg-red-600 text-white shrink-0">
+              <span className={`px-2 sm:px-3 py-0.5 sm:py-1 rounded text-[10px] sm:text-xs font-mono font-black uppercase tracking-wider sm:tracking-widest ${
+                isCase7
+                  ? 'bg-gradient-to-r from-purple-600 via-fuchsia-500 to-purple-700 text-white border border-purple-300 shadow-[0_0_12px_rgba(168,85,247,0.5)]'
+                  : 'bg-red-600 text-white'
+              } shrink-0`}>
                 {caseItem.code}
               </span>
               <span className="hidden sm:inline-flex px-2 sm:px-2.5 py-0.5 sm:py-1 rounded text-[10px] sm:text-xs font-mono font-bold uppercase text-neutral-300 bg-neutral-800 border border-neutral-700">
@@ -805,7 +813,7 @@ export const CaseDetailView: React.FC<CaseDetailViewProps> = ({
             <h1 className="text-xl sm:text-3xl lg:text-5xl font-black font-display uppercase tracking-tight text-white leading-tight">
               {caseItem.title}
             </h1>
-            <p className="text-xs sm:text-sm font-bold text-red-500 uppercase tracking-wide line-clamp-2 sm:line-clamp-none">
+            <p className={`text-xs sm:text-sm font-bold ${isCase7 ? 'text-purple-400' : 'text-red-500'} uppercase tracking-wide line-clamp-2 sm:line-clamp-none`}>
               {caseItem.tagline}
             </p>
             {/* Single small monospace line on mobile replacing separate page/suspect & difficulty chips */}
@@ -1114,14 +1122,22 @@ export const CaseDetailView: React.FC<CaseDetailViewProps> = ({
                   onClick={() => setShowPhotoLightbox(true)}
                   title="Click to inspect crime scene evidence photograph"
                 >
-                  <div className="absolute -inset-1 rounded-xl bg-gradient-to-tr from-red-600/30 via-transparent to-red-500/20 blur-md pointer-events-none group-hover:from-red-600/50 group-hover:to-red-500/40 transition-all" />
-                  <div className="relative aspect-square w-full rounded-xl bg-neutral-950 p-1.5 sm:p-2 border-2 border-neutral-700 group-hover:border-red-500 shadow-xl overflow-hidden flex flex-col justify-between transition-colors">
+                  <div className={`absolute -inset-1 rounded-xl bg-gradient-to-tr ${
+                    isCase7
+                      ? 'from-purple-600/40 via-transparent to-fuchsia-500/30 group-hover:from-purple-600/60 group-hover:to-fuchsia-500/50'
+                      : 'from-red-600/30 via-transparent to-red-500/20 group-hover:from-red-600/50 group-hover:to-red-500/40'
+                  } blur-md pointer-events-none transition-all`} />
+                  <div className={`relative aspect-square w-full rounded-xl bg-neutral-950 p-1.5 sm:p-2 border-2 ${
+                    isCase7
+                      ? 'border-purple-500/60 group-hover:border-purple-400 shadow-[0_0_20px_rgba(168,85,247,0.35)]'
+                      : 'border-neutral-700 group-hover:border-red-500'
+                  } shadow-xl overflow-hidden flex flex-col justify-between transition-colors`}>
                     
                     {/* Top Crime Scene Badge */}
                     <div className="absolute top-2 left-2 right-2 z-20 flex items-center justify-between pointer-events-none">
                       <div className="flex items-center gap-1 px-1.5 py-0.5 rounded bg-black/80 backdrop-blur-md border border-neutral-800 text-[8px] sm:text-[9px] font-mono font-black uppercase text-neutral-200">
-                        <span className="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse inline-block" />
-                        <Camera className="w-2.5 h-2.5 text-red-500" />
+                        <span className={`w-1.5 h-1.5 rounded-full ${isCase7 ? 'bg-purple-400' : 'bg-red-500'} animate-pulse inline-block`} />
+                        <Camera className={`w-2.5 h-2.5 ${isCase7 ? 'text-purple-400' : 'text-red-500'}`} />
                         <span>SCENE • {caseItem.code}</span>
                       </div>
                       <span className="p-0.5 sm:p-1 rounded bg-black/80 text-neutral-400 border border-neutral-800 text-[8px] sm:text-[9px] font-mono">
@@ -1130,10 +1146,10 @@ export const CaseDetailView: React.FC<CaseDetailViewProps> = ({
                     </div>
 
                     {/* Forensic corner brackets */}
-                    <div className="absolute top-1 left-1 w-2 h-2 sm:w-2.5 sm:h-2.5 border-t-2 border-l-2 border-red-500 z-20 pointer-events-none" />
-                    <div className="absolute top-1 right-1 w-2 h-2 sm:w-2.5 sm:h-2.5 border-t-2 border-r-2 border-red-500 z-20 pointer-events-none" />
-                    <div className="absolute bottom-1 left-1 w-2 h-2 sm:w-2.5 sm:h-2.5 border-b-2 border-l-2 border-red-500 z-20 pointer-events-none" />
-                    <div className="absolute bottom-1 right-1 w-2 h-2 sm:w-2.5 sm:h-2.5 border-b-2 border-r-2 border-red-500 z-20 pointer-events-none" />
+                    <div className={`absolute top-1 left-1 w-2 h-2 sm:w-2.5 sm:h-2.5 border-t-2 border-l-2 ${isCase7 ? 'border-purple-400' : 'border-red-500'} z-20 pointer-events-none`} />
+                    <div className={`absolute top-1 right-1 w-2 h-2 sm:w-2.5 sm:h-2.5 border-t-2 border-r-2 ${isCase7 ? 'border-purple-400' : 'border-red-500'} z-20 pointer-events-none`} />
+                    <div className={`absolute bottom-1 left-1 w-2 h-2 sm:w-2.5 sm:h-2.5 border-b-2 border-l-2 ${isCase7 ? 'border-purple-400' : 'border-red-500'} z-20 pointer-events-none`} />
+                    <div className={`absolute bottom-1 right-1 w-2 h-2 sm:w-2.5 sm:h-2.5 border-b-2 border-r-2 ${isCase7 ? 'border-purple-400' : 'border-red-500'} z-20 pointer-events-none`} />
 
                     {/* Square Image View */}
                     <div className="relative w-full h-full rounded-lg overflow-hidden bg-black flex items-center justify-center">
@@ -1238,7 +1254,7 @@ export const CaseDetailView: React.FC<CaseDetailViewProps> = ({
             </div>
           </button>
 
-          {/* 2. Registry Ledger Expandable Button - Solid Amber Gold */}
+          {/* 2. Registry Ledger Expandable Button */}
           <button
             id="btn-toggle-ledger"
             type="button"
@@ -1249,16 +1265,24 @@ export const CaseDetailView: React.FC<CaseDetailViewProps> = ({
             }}
             className={`w-full p-2.5 sm:p-4 rounded-xl border-2 transition-all duration-200 flex items-center justify-between gap-2 sm:gap-3 text-left cursor-pointer group select-none touch-manipulation active:scale-[0.99] ${
               activeSection === 'ledger'
-                ? 'bg-amber-950/80 border-amber-500 shadow-xl shadow-amber-900/60 ring-2 ring-amber-500/80 animate-pumping-gold'
-                : 'bg-amber-950/30 border-amber-800/80 hover:border-amber-500 hover:bg-amber-950/50 text-neutral-300 hover:text-white hover:shadow-lg hover:shadow-amber-950/50 animate-pumping-gold'
+                ? isCase7
+                  ? 'bg-purple-950/80 border-purple-500 shadow-xl shadow-purple-900/60 ring-2 ring-purple-500/80 animate-pumping-purple'
+                  : 'bg-amber-950/80 border-amber-500 shadow-xl shadow-amber-900/60 ring-2 ring-amber-500/80 animate-pumping-gold'
+                : isCase7
+                  ? 'bg-purple-950/30 border-purple-800/80 hover:border-purple-500 hover:bg-purple-950/50 text-neutral-300 hover:text-white hover:shadow-lg hover:shadow-purple-950/50 animate-pumping-purple'
+                  : 'bg-amber-950/30 border-amber-800/80 hover:border-amber-500 hover:bg-amber-950/50 text-neutral-300 hover:text-white hover:shadow-lg hover:shadow-amber-950/50 animate-pumping-gold'
             }`}
           >
             <div className="flex items-center gap-2.5 sm:gap-3 pointer-events-none min-w-0">
               <div
                 className={`w-8 h-8 sm:w-10 sm:h-10 rounded-lg flex items-center justify-center text-xs font-mono font-black shadow-md transition-all shrink-0 ${
                   activeSection === 'ledger'
-                    ? 'bg-amber-500 text-black shadow-amber-400/50 ring-2 ring-amber-300'
-                    : 'bg-amber-900/80 text-amber-200 group-hover:bg-amber-500 group-hover:text-black'
+                    ? isCase7
+                      ? 'bg-purple-500 text-white shadow-purple-400/50 ring-2 ring-purple-300'
+                      : 'bg-amber-500 text-black shadow-amber-400/50 ring-2 ring-amber-300'
+                    : isCase7
+                      ? 'bg-purple-900/80 text-purple-200 group-hover:bg-purple-500 group-hover:text-white'
+                      : 'bg-amber-900/80 text-amber-200 group-hover:bg-amber-500 group-hover:text-black'
                 }`}
               >
                 <FileSpreadsheet className="w-4 h-4 sm:w-5 sm:h-5" />
@@ -1267,14 +1291,14 @@ export const CaseDetailView: React.FC<CaseDetailViewProps> = ({
                 <span className="text-xs sm:text-sm font-black font-display uppercase tracking-tight text-white block truncate">
                   Registry Ledger
                 </span>
-                <span className="text-[9px] sm:text-[10px] font-mono font-bold text-amber-200/80 block mt-0.5 truncate">
+                <span className={`text-[9px] sm:text-[10px] font-mono font-bold ${isCase7 ? 'text-purple-200/80' : 'text-amber-200/80'} block mt-0.5 truncate`}>
                   Page {currentPage}/{caseItem.totalPages}{!['case-4', 'case-5', 'case-6', 'case-006', 'case-7', 'case-007'].includes(caseItem.id) ? ` • ${remainingSurviving} Remaining` : ''}
                 </span>
               </div>
             </div>
-            <div className="text-amber-400 group-hover:text-white pointer-events-none transition-transform duration-200 shrink-0">
+            <div className={`${isCase7 ? 'text-purple-400' : 'text-amber-400'} group-hover:text-white pointer-events-none transition-transform duration-200 shrink-0`}>
               {activeSection === 'ledger' ? (
-                <ChevronUp className="w-4 h-4 sm:w-5 sm:h-5 text-amber-400" />
+                <ChevronUp className={`w-4 h-4 sm:w-5 sm:h-5 ${isCase7 ? 'text-purple-400' : 'text-amber-400'}`} />
               ) : (
                 <ChevronDown className="w-4 h-4 sm:w-5 sm:h-5" />
               )}
@@ -1361,7 +1385,7 @@ export const CaseDetailView: React.FC<CaseDetailViewProps> = ({
 
       {/* 3. REGISTRY LEDGER (Expandable Panel) */}
       {activeSection === 'ledger' && (
-        <div id="panel-ledger" className="space-y-4 sm:space-y-6 animate-fade-in border-2 border-amber-600/60 rounded-2xl p-2.5 sm:p-5 bg-black/40 pb-6 sm:pb-8">
+        <div id="panel-ledger" className={`space-y-4 sm:space-y-6 animate-fade-in border-2 ${isCase7 ? 'border-purple-600/70 shadow-[0_0_30px_rgba(168,85,247,0.2)]' : 'border-amber-600/60'} rounded-2xl p-2.5 sm:p-5 bg-black/40 pb-6 sm:pb-8`}>
           {/* 60-Name Ledger Container */}
           <div className="bg-neutral-900 border-2 border-neutral-800 rounded-xl p-2.5 sm:p-5 lg:p-6 shadow-xl">
             {/* Sticky Header & Search & Tool Controls (Directly in the header as circled) */}
@@ -1371,10 +1395,10 @@ export const CaseDetailView: React.FC<CaseDetailViewProps> = ({
                   onClick={() => toggleSection('ledger')}
                   className="cursor-pointer select-none group"
                 >
-                  <h2 className="text-sm sm:text-lg font-black font-display uppercase tracking-tight text-white group-hover:text-amber-400 transition-colors flex items-center gap-1.5 sm:gap-2">
-                    <FileSpreadsheet className="w-3.5 h-3.5 sm:w-5 sm:h-5 text-amber-500" />
+                  <h2 className={`text-sm sm:text-lg font-black font-display uppercase tracking-tight text-white ${isCase7 ? 'group-hover:text-purple-400' : 'group-hover:text-amber-400'} transition-colors flex items-center gap-1.5 sm:gap-2`}>
+                    <FileSpreadsheet className={`w-3.5 h-3.5 sm:w-5 sm:h-5 ${isCase7 ? 'text-purple-400' : 'text-amber-500'}`} />
                     Registry Ledger ({caseItem.namesPerPage} Names • {caseItem.namesPerPage === 50 ? '2 Aisle Sections' : '4 Cols × 15 Rows'})
-                    <span className="text-[9px] sm:text-xs font-mono text-amber-400/80 font-normal">[Click to close]</span>
+                    <span className={`text-[9px] sm:text-xs font-mono ${isCase7 ? 'text-purple-400/80' : 'text-amber-400/80'} font-normal`}>[Click to close]</span>
                   </h2>
                   <span className="text-[10px] sm:text-xs font-mono font-bold text-neutral-400 uppercase tracking-wide">
                     Click card to apply {selectedTool === 'none' ? 'ERASER' : `${selectedTool.toUpperCase()} TOOL`}
@@ -1619,7 +1643,7 @@ export const CaseDetailView: React.FC<CaseDetailViewProps> = ({
                 } gap-1 sm:gap-2.5 lg:gap-3 mb-1.5 font-mono text-[8px] sm:text-[10px] text-neutral-400 text-center font-bold tracking-wider select-none`}
               >
                 {['case-5', 'case-6', 'case-006', 'case-7', 'case-007'].includes(caseItem.id) && (
-                  <span className="py-0.5 rounded bg-neutral-950 border border-amber-600/40 text-amber-400 font-black">
+                  <span className={`py-0.5 rounded bg-neutral-950 border ${isCase7 ? 'border-purple-600/40 text-purple-400' : 'border-amber-600/40 text-amber-400'} font-black`}>
                     ROW
                   </span>
                 )}
@@ -1645,7 +1669,7 @@ export const CaseDetailView: React.FC<CaseDetailViewProps> = ({
                     return (
                       <React.Fragment key={`row-group-${rowNum}`}>
                         <div
-                          className="flex items-center justify-center font-mono text-[8px] sm:text-xs font-black text-amber-400 bg-neutral-950 border border-amber-600/30 rounded py-1 select-none shadow-sm"
+                          className={`flex items-center justify-center font-mono text-[8px] sm:text-xs font-black ${isCase7 ? 'text-purple-400 border-purple-600/30' : 'text-amber-400 border-amber-600/30'} bg-neutral-950 border rounded py-1 select-none shadow-sm`}
                           title={`Row ${rowNum}`}
                         >
                           {rowNum}
@@ -1756,7 +1780,9 @@ export const CaseDetailView: React.FC<CaseDetailViewProps> = ({
                           onClick={() => setCurrentPage(block.start)}
                           className={`px-2 py-0.5 rounded text-[9px] font-mono font-bold transition-colors cursor-pointer border ${
                             isActiveBlock
-                              ? 'bg-amber-500/20 text-amber-300 border-amber-500/50'
+                              ? isCase7
+                                ? 'bg-purple-500/20 text-purple-300 border-purple-500/50'
+                                : 'bg-amber-500/20 text-amber-300 border-amber-500/50'
                               : 'bg-neutral-900 text-neutral-400 hover:text-white border-neutral-800'
                           }`}
                         >
@@ -1818,9 +1844,13 @@ export const CaseDetailView: React.FC<CaseDetailViewProps> = ({
                   e.preventDefault();
                   setShowRestartModal(true);
                 }}
-                className="px-3 sm:px-4 py-1.5 sm:py-2 rounded-lg bg-gradient-to-r from-amber-400 to-amber-300 hover:from-amber-300 hover:to-amber-200 text-neutral-950 text-[10px] sm:text-xs font-mono font-black uppercase transition-all flex items-center gap-1.5 cursor-pointer shadow-md border border-amber-200"
+                className={`px-3 sm:px-4 py-1.5 sm:py-2 rounded-lg ${
+                  isCase7
+                    ? 'bg-gradient-to-r from-purple-500 to-fuchsia-500 hover:from-purple-400 hover:to-fuchsia-400 text-white border border-purple-300'
+                    : 'bg-gradient-to-r from-amber-400 to-amber-300 hover:from-amber-300 hover:to-amber-200 text-neutral-950 border border-amber-200'
+                } text-[10px] sm:text-xs font-mono font-black uppercase transition-all flex items-center gap-1.5 cursor-pointer shadow-md`}
               >
-                <RotateCcw className="w-3.5 h-3.5 text-neutral-950 stroke-[2.5]" />
+                <RotateCcw className={`w-3.5 h-3.5 ${isCase7 ? 'text-white' : 'text-neutral-950'} stroke-[2.5]`} />
                 <span>Restart Case</span>
               </button>
 
