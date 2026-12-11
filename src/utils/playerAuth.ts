@@ -240,7 +240,7 @@ export async function registerUser(
       message: data.error || 'Registration failed. Please check your inputs.',
     };
   } catch (err: any) {
-    console.error('[PlayerAuth] Register network error:', err);
+    console.warn('[PlayerAuth] Register network error:', err);
     return {
       success: false,
       message: 'Network connection error. Please try again.',
@@ -334,7 +334,7 @@ export async function loginUser(
       message: data.error || 'Invalid credentials. Please verify your call sign/email and password.',
     };
   } catch (err: any) {
-    console.error('[PlayerAuth] Login network error:', err);
+    console.warn('[PlayerAuth] Login network error:', err);
     return {
       success: false,
       message: 'Network connection error. Please try again.',
@@ -372,7 +372,7 @@ export async function requestPasswordReset(email: string): Promise<AuthResponse>
       message: data.error || 'Could not locate account with this email address.',
     };
   } catch (err: any) {
-    console.error('[PlayerAuth] Password reset network error:', err);
+    console.warn('[PlayerAuth] Password reset network error:', err);
     return {
       success: false,
       message: 'Network connection error. Please try again.',
@@ -386,6 +386,7 @@ export async function requestPasswordReset(email: string): Promise<AuthResponse>
 export async function fetchUserProgress(username: string): Promise<any | null> {
   const cleanUser = sanitizeInput(username);
   if (!cleanUser) return null;
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) return null;
 
   try {
     const res = await fetch(`${SYNC_ENDPOINT}?username=${encodeURIComponent(cleanUser)}`, {
@@ -394,13 +395,15 @@ export async function fetchUserProgress(username: string): Promise<any | null> {
     });
 
     if (res.ok) {
+      const contentType = res.headers.get('content-type') || '';
+      if (!contentType.includes('application/json')) return null;
       const data = await res.json().catch(() => ({}));
       return data.progressData || null;
     }
 
     return null;
   } catch (err) {
-    console.error('[PlayerAuth] Fetch progress network error:', err);
+    console.warn('[PlayerAuth] Fetch progress unavailable:', err);
     return null;
   }
 }
@@ -416,27 +419,37 @@ export async function sendCloudSave(
 ): Promise<{ success: boolean; message?: string }> {
   const cleanUser = sanitizeInput(username);
   if (!cleanUser) return { success: false, message: 'Missing username' };
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+    return { success: false, message: 'Offline' };
+  }
 
   try {
+    const body = JSON.stringify({
+      action: 'POST',
+      username: cleanUser,
+      email: sanitizeInput(email || ''),
+      password: sanitizeInput(password || ''),
+      progressData,
+    });
+
     const res = await fetch(SYNC_ENDPOINT, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        action: 'POST',
-        username: cleanUser,
-        email: sanitizeInput(email || ''),
-        password: sanitizeInput(password || ''),
-        progressData,
-      }),
+      body,
+      ...(body.length <= 60000 ? { keepalive: true } : {}),
     });
 
     if (res.ok) {
+      const contentType = res.headers.get('content-type') || '';
+      if (!contentType.includes('application/json')) {
+        return { success: false, message: 'Cloud sync unavailable' };
+      }
       return { success: true };
     }
 
     return { success: false, message: 'Cloud save rejected' };
   } catch (err) {
-    console.error('[PlayerAuth] Cloud save network error:', err);
+    console.warn('[PlayerAuth] Cloud save unavailable (local progress saved):', err);
     return { success: false, message: 'Network error' };
   }
 }

@@ -309,6 +309,8 @@ export default function App() {
       setUnlockedCaseBanner('case-006');
     } else if (selectedCase.id === 'case-006' || selectedCase.id === 'case-6') {
       setUnlockedCaseBanner('case-007');
+    } else if (selectedCase.id === 'case-007' || selectedCase.id === 'case-7') {
+      setUnlockedCaseBanner('case-008');
     }
   };
 
@@ -345,7 +347,12 @@ export default function App() {
     (selectedCase.id === 'case-007' || selectedCase.id === 'case-7') &&
     allProgress['case-006']?.status !== 'solved' &&
     allProgress['case-6']?.status !== 'solved';
-  const isCurrentCaseLocked = isCase3Locked || isCase4Locked || isCase5Locked || isCase6Locked || isCase7Locked;
+  const isCase8Locked =
+    !isMaster &&
+    (selectedCase.id === 'case-008' || selectedCase.id === 'case-8') &&
+    allProgress['case-007']?.status !== 'solved' &&
+    allProgress['case-7']?.status !== 'solved';
+  const isCurrentCaseLocked = isCase3Locked || isCase4Locked || isCase5Locked || isCase6Locked || isCase7Locked || isCase8Locked;
 
   const handleOpenSubscription = () => {
     window.open('https://account.trycorex.store/', '_blank', 'noopener,noreferrer');

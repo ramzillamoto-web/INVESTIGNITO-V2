@@ -279,7 +279,7 @@ export function useCloudSave({
     const handleImmediateSave = () => {
       if (!isCloudDataLoaded.current || !userSessionRef.current) return;
       saveAllProgress(allProgressRef.current, true);
-      executeSave(allProgressRef.current, true);
+      executeSave(allProgressRef.current, false);
     };
 
     const handleVisibility = () => {
