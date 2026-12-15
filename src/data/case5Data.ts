@@ -197,5 +197,6 @@ export const CASE_5_DATA: CaseData = {
   },
   solutionBrief:
     'Clement slipped into the Ravenmoor clock room at 3:17 AM, silenced Lady Imogen Ravenmoor, and mechanically arrested every pendulum and escapement in the building. He retreated to the guest lounge, counting on the synchronized frozen clocks to provide an alibi until the 7 clues unmasked his slot on Page 12 (Row 6, Col 3).',
-  imageUrl: '/assets/aistudio/cfefe6b1-a745-42d1-a9c5-667a1aa1c913_5eb886b1.webp'
+  imageUrl: '/assets/aistudio/cfefe6b1-a745-42d1-a9c5-667a1aa1c913_5eb886b1.webp',
+  releasedAt: '2026-12-05T00:00:00.000Z'
 };

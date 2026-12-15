@@ -75,6 +75,9 @@ export function sanitizeProgressData(
       activeMarkColor: activeColor,
       cooldownUntil: typeof val.cooldownUntil === 'number' && isFinite(val.cooldownUntil) ? val.cooldownUntil : null,
       solvedAt: typeof val.solvedAt === 'number' && isFinite(val.solvedAt) ? val.solvedAt : null,
+      ...(typeof val.solvedDateFormatted === 'string' && val.solvedDateFormatted
+        ? { solvedDateFormatted: val.solvedDateFormatted }
+        : {}),
       solveTimeSeconds:
         typeof val.solveTimeSeconds === 'number' && isFinite(val.solveTimeSeconds)
           ? val.solveTimeSeconds
@@ -85,6 +88,14 @@ export function sanitizeProgressData(
           : 0,
       notes: typeof val.notes === 'string' ? val.notes : '',
       checkedClues: cleanClues,
+      firstSeenAt:
+        typeof val.firstSeenAt === 'number' && isFinite(val.firstSeenAt) && val.firstSeenAt > 0
+          ? val.firstSeenAt
+          : null,
+      agedToRedAt:
+        typeof val.agedToRedAt === 'number' && isFinite(val.agedToRedAt) && val.agedToRedAt > 0
+          ? val.agedToRedAt
+          : null,
     };
   }
 
@@ -98,7 +109,7 @@ function getProgressMeaningfulSignature(data: Record<string, CaseProgress>): str
         ([id, p]) =>
           `${id}:${p.status}:${p.notes}:${p.checkedClues?.length || 0}:${p.cooldownUntil || 0}:${
             Object.keys(p.markings || {}).length
-          }:${p.activeMarkColor || ''}`
+          }:${p.activeMarkColor || ''}:${p.firstSeenAt || 0}:${p.agedToRedAt || 0}`
       )
       .join('|');
   } catch {

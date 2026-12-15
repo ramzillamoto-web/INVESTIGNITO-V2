@@ -3,14 +3,12 @@ import React, { useEffect, useRef } from 'react';
 interface Particle {
   x: number;
   y: number;
-  radius: number;
   vx: number;
   vy: number;
-  alpha: number;
-  maxAlpha: number;
   phase: number;
   speed: number;
   size: number;
+  alphaBucket: number;
 }
 
 interface MistCloud {
@@ -20,7 +18,7 @@ interface MistCloud {
   vx: number;
   vy: number;
   alpha: number;
-  color: string;
+  spriteIndex: number;
 }
 
 interface CreepyWisp {
@@ -35,6 +33,31 @@ interface CreepyWisp {
   maxLife: number;
 }
 
+/**
+ * Creates a pre-rendered offscreen radial gradient sprite once at startup.
+ * Drawing with drawImage() is GPU-accelerated and avoids allocating dozens of
+ * CanvasGradient objects every single animation frame.
+ */
+function createRadialSprite(
+  size: number,
+  stops: Array<[number, string]>
+): HTMLCanvasElement {
+  const sprite = document.createElement('canvas');
+  sprite.width = size;
+  sprite.height = size;
+  const sCtx = sprite.getContext('2d');
+  if (sCtx) {
+    const half = size * 0.5;
+    const grad = sCtx.createRadialGradient(half, half, 0, half, half, half);
+    for (const [offset, color] of stops) {
+      grad.addColorStop(offset, color);
+    }
+    sCtx.fillStyle = grad;
+    sCtx.fillRect(0, 0, size, size);
+  }
+  return sprite;
+}
+
 export const DarkMistBackground: React.FC = () => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const touchPointRef = useRef<{ x: number; y: number; active: boolean }>({
@@ -46,60 +69,114 @@ export const DarkMistBackground: React.FC = () => {
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const ctx = canvas.getContext('2d', { alpha: false });
+    const ctx = canvas.getContext('2d', { alpha: false, desynchronized: true });
     if (!ctx) return;
 
-    let animationFrameId: number;
+    const prefersReducedMotion =
+      typeof window !== 'undefined' &&
+      window.matchMedia &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    let animationFrameId = 0;
+    let isRunning = true;
+
+    // Render mist/snow at 1x CSS pixel resolution (soft atmospheric backdrop looks identical
+    // while reducing pixel fill cost by 4x-9x on Retina/HiDPI mobile and desktop displays).
     let width = (canvas.width = window.innerWidth);
     let height = (canvas.height = window.innerHeight);
 
-    // Responsive resize with debouncing
+    // Pre-render static dark vignette background onto an offscreen canvas
+    const bgCanvas = document.createElement('canvas');
+    const bgCtx = bgCanvas.getContext('2d', { alpha: false });
+    const paintStaticBackground = () => {
+      bgCanvas.width = Math.max(1, width);
+      bgCanvas.height = Math.max(1, height);
+      if (!bgCtx) return;
+      bgCtx.fillStyle = '#060608';
+      bgCtx.fillRect(0, 0, width, height);
+      const darkGradient = bgCtx.createRadialGradient(
+        width * 0.5,
+        height * 0.4,
+        width * 0.1,
+        width * 0.5,
+        height * 0.5,
+        Math.max(width, height) * 0.85
+      );
+      darkGradient.addColorStop(0, '#0c0d12');
+      darkGradient.addColorStop(0.5, '#07070a');
+      darkGradient.addColorStop(1, '#020203');
+      bgCtx.fillStyle = darkGradient;
+      bgCtx.fillRect(0, 0, width, height);
+    };
+    paintStaticBackground();
+
+    // Pre-rendered radial sprites (created once, zero per-frame gradient allocation)
+    const mistSprites = [
+      createRadialSprite(256, [
+        [0, 'rgba(70, 15, 20, 1)'],
+        [0.5, 'rgba(70, 15, 20, 0.5)'],
+        [1, 'rgba(70, 15, 20, 0)'],
+      ]),
+      createRadialSprite(256, [
+        [0, 'rgba(25, 30, 45, 1)'],
+        [0.5, 'rgba(25, 30, 45, 0.5)'],
+        [1, 'rgba(25, 30, 45, 0)'],
+      ]),
+    ];
+
+    const wispSprite = createRadialSprite(192, [
+      [0, 'rgba(180, 20, 30, 0.9)'],
+      [0.45, 'rgba(15, 20, 30, 0.55)'],
+      [1, 'rgba(0, 0, 0, 0)'],
+    ]);
+
+    const touchSprite = createRadialSprite(256, [
+      [0, 'rgba(185, 28, 28, 0.08)'],
+      [0.5, 'rgba(59, 130, 246, 0.04)'],
+      [1, 'rgba(0, 0, 0, 0)'],
+    ]);
+
+    // Debounced resize to avoid mid-resize stutter
+    let resizeTimer: ReturnType<typeof setTimeout> | null = null;
     const handleResize = () => {
-      if (!canvas) return;
-      width = canvas.width = window.innerWidth;
-      height = canvas.height = window.innerHeight;
+      if (resizeTimer) clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => {
+        if (!canvas) return;
+        width = canvas.width = window.innerWidth;
+        height = canvas.height = window.innerHeight;
+        paintStaticBackground();
+      }, 120);
     };
 
-    window.addEventListener('resize', handleResize);
+    window.addEventListener('resize', handleResize, { passive: true });
 
-    // Responsive particle count based on screen size
     const isMobile = width < 768;
-    const flakeCount = isMobile ? 35 : 75;
-    const mistCloudCount = isMobile ? 6 : 12;
+    const flakeCount = isMobile ? 28 : 56;
+    const mistCloudCount = isMobile ? 5 : 9;
 
-    // 1. Blizzard Flurries / Embers
-    const flakes: Particle[] = Array.from({ length: flakeCount }, () => ({
+    const flakes: Particle[] = Array.from({ length: flakeCount }, (_, idx) => ({
       x: Math.random() * width,
       y: Math.random() * height,
-      radius: Math.random() * 2 + 0.8,
-      vx: (Math.random() - 0.45) * 0.8,
-      vy: Math.random() * 1.2 + 0.3,
-      alpha: Math.random() * 0.6 + 0.2,
-      maxAlpha: Math.random() * 0.6 + 0.3,
+      vx: (Math.random() - 0.45) * 0.75,
+      vy: Math.random() * 1.15 + 0.35,
       phase: Math.random() * Math.PI * 2,
       speed: Math.random() * 0.02 + 0.005,
-      size: Math.random() * 2.5 + 1,
+      size: Math.random() * 2.2 + 1.1,
+      alphaBucket: idx % 4,
     }));
 
-    // 2. Drifting Mist Clouds
-    const mistClouds: MistCloud[] = Array.from({ length: mistCloudCount }, (_, i) => {
-      const isEerieTint = i % 3 === 0;
-      return {
-        x: Math.random() * width,
-        y: Math.random() * height,
-        radius: (Math.random() * 250 + 180) * (isMobile ? 0.75 : 1),
-        vx: (Math.random() - 0.5) * 0.35,
-        vy: (Math.random() - 0.5) * 0.2,
-        alpha: Math.random() * 0.08 + 0.03,
-        color: isEerieTint
-          ? 'rgba(70, 15, 20, ' // Subtle blood-mist undertone
-          : 'rgba(25, 30, 45, ', // Cold gothic blue-grey fog
-      };
-    });
+    const mistClouds: MistCloud[] = Array.from({ length: mistCloudCount }, (_, i) => ({
+      x: Math.random() * width,
+      y: Math.random() * height,
+      radius: (Math.random() * 220 + 170) * (isMobile ? 0.75 : 1),
+      vx: (Math.random() - 0.5) * 0.35,
+      vy: (Math.random() - 0.5) * 0.2,
+      alpha: Math.random() * 0.075 + 0.035,
+      spriteIndex: i % 3 === 0 ? 0 : 1,
+    }));
 
-    // 3. Creepy Spectral Wisps (random apparition sightings drifting in shadows)
     const wisps: CreepyWisp[] = [];
-    let lastWispTime = Date.now();
+    let lastWispTime = performance.now();
 
     const spawnWisp = () => {
       const side = Math.random() > 0.5 ? 0 : width;
@@ -110,18 +187,19 @@ export const DarkMistBackground: React.FC = () => {
         targetY: Math.random() * height,
         alpha: 0,
         fadeSpeed: 0.004,
-        size: Math.random() * 80 + 60,
+        size: Math.random() * 75 + 55,
         life: 0,
-        maxLife: Math.random() * 400 + 300,
+        maxLife: Math.random() * 380 + 280,
       });
     };
 
-    // Touch & Pointer interaction
     const handlePointerMove = (e: MouseEvent | TouchEvent) => {
       const clientX = 'touches' in e ? e.touches[0]?.clientX : e.clientX;
       const clientY = 'touches' in e ? e.touches[0]?.clientY : e.clientY;
       if (clientX !== undefined && clientY !== undefined) {
-        touchPointRef.current = { x: clientX, y: clientY, active: true };
+        touchPointRef.current.x = clientX;
+        touchPointRef.current.y = clientY;
+        touchPointRef.current.active = true;
       }
     };
 
@@ -135,139 +213,124 @@ export const DarkMistBackground: React.FC = () => {
     window.addEventListener('mouseleave', handlePointerLeave, { passive: true });
 
     let time = 0;
+    let lastTs = performance.now();
 
-    const render = () => {
-      time += 0.015;
+    const FLAKES_ALPHA_STYLES = [
+      'rgba(215, 225, 245, 0.22)',
+      'rgba(215, 225, 245, 0.38)',
+      'rgba(215, 225, 245, 0.54)',
+      'rgba(215, 225, 245, 0.72)',
+    ];
 
-      // Base deep darkness
-      ctx.fillStyle = '#060608';
-      ctx.fillRect(0, 0, width, height);
+    const render = (now: number) => {
+      if (!isRunning) return;
 
-      // Vignette & Gothic Radial gradient
-      const darkGradient = ctx.createRadialGradient(
-        width * 0.5,
-        height * 0.4,
-        width * 0.1,
-        width * 0.5,
-        height * 0.5,
-        Math.max(width, height) * 0.85
-      );
-      darkGradient.addColorStop(0, '#0c0d12');
-      darkGradient.addColorStop(0.5, '#07070a');
-      darkGradient.addColorStop(1, '#020203');
-      ctx.fillStyle = darkGradient;
-      ctx.fillRect(0, 0, width, height);
+      // Skip background work if tab is hidden
+      if (document.visibilityState === 'hidden') {
+        lastTs = now;
+        animationFrameId = requestAnimationFrame(render);
+        return;
+      }
 
-      // Render Drifting Mist Clouds
+      // Delta-time normalized step (keeps speed consistent on 60Hz, 120Hz, 144Hz displays)
+      const dtScale = Math.min(2.5, Math.max(0.4, (now - lastTs) / 16.6667));
+      lastTs = now;
+      time += 0.015 * dtScale;
+
+      // 1. Blit pre-rendered dark background vignette in one call
+      ctx.globalAlpha = 1;
+      ctx.drawImage(bgCanvas, 0, 0);
+
+      // 2. Render Drifting Mist Clouds via fast pre-rendered sprite stamps
       for (let i = 0; i < mistClouds.length; i++) {
         const cloud = mistClouds[i];
-        cloud.x += cloud.vx;
-        cloud.y += cloud.vy;
+        cloud.x += cloud.vx * dtScale;
+        cloud.y += cloud.vy * dtScale;
 
-        // Wrap around boundaries
         if (cloud.x < -cloud.radius) cloud.x = width + cloud.radius;
         if (cloud.x > width + cloud.radius) cloud.x = -cloud.radius;
         if (cloud.y < -cloud.radius) cloud.y = height + cloud.radius;
         if (cloud.y > height + cloud.radius) cloud.y = -cloud.radius;
 
-        // Subtle pulsation in density
-        const pulse = Math.sin(time * 0.5 + i) * 0.02 + cloud.alpha;
-
-        const mistGrad = ctx.createRadialGradient(
-          cloud.x,
-          cloud.y,
-          0,
-          cloud.x,
-          cloud.y,
-          cloud.radius
+        const pulse = Math.max(0.01, Math.sin(time * 0.5 + i) * 0.02 + cloud.alpha);
+        ctx.globalAlpha = pulse * 1.4;
+        const d = cloud.radius * 2;
+        ctx.drawImage(
+          mistSprites[cloud.spriteIndex],
+          cloud.x - cloud.radius,
+          cloud.y - cloud.radius,
+          d,
+          d
         );
-        mistGrad.addColorStop(0, `${cloud.color}${pulse * 1.5})`);
-        mistGrad.addColorStop(0.5, `${cloud.color}${pulse * 0.8})`);
-        mistGrad.addColorStop(1, `${cloud.color}0)`);
-
-        ctx.fillStyle = mistGrad;
-        ctx.beginPath();
-        ctx.arc(cloud.x, cloud.y, cloud.radius, 0, Math.PI * 2);
-        ctx.fill();
       }
 
-      // Periodically spawn eerie shadow wisps
-      if (Date.now() - lastWispTime > 4500 && wisps.length < 3) {
+      // 3. Eerie shadow wisps
+      if (now - lastWispTime > 4500 && wisps.length < 3) {
         spawnWisp();
-        lastWispTime = Date.now();
+        lastWispTime = now;
       }
 
-      // Update & Render Creepy Shadows / Wisps
       for (let i = wisps.length - 1; i >= 0; i--) {
         const wisp = wisps[i];
-        wisp.life++;
-
-        // Drifting motion
-        wisp.x += (wisp.targetX - wisp.x) * 0.003;
-        wisp.y += Math.sin(time + i) * 0.4;
+        wisp.life += dtScale;
+        wisp.x += (wisp.targetX - wisp.x) * 0.003 * dtScale;
+        wisp.y += Math.sin(time + i) * 0.4 * dtScale;
 
         if (wisp.life < wisp.maxLife * 0.4) {
-          wisp.alpha = Math.min(0.09, wisp.alpha + wisp.fadeSpeed);
+          wisp.alpha = Math.min(0.09, wisp.alpha + wisp.fadeSpeed * dtScale);
         } else {
-          wisp.alpha = Math.max(0, wisp.alpha - wisp.fadeSpeed);
+          wisp.alpha = Math.max(0, wisp.alpha - wisp.fadeSpeed * dtScale);
         }
 
-        // Draw shadow phantom presence
-        const wispGrad = ctx.createRadialGradient(
-          wisp.x,
-          wisp.y,
-          0,
-          wisp.x,
-          wisp.y,
-          wisp.size
-        );
-        wispGrad.addColorStop(0, `rgba(180, 20, 30, ${wisp.alpha * 0.9})`);
-        wispGrad.addColorStop(0.4, `rgba(15, 20, 30, ${wisp.alpha * 0.6})`);
-        wispGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
-
-        ctx.fillStyle = wispGrad;
-        ctx.beginPath();
-        ctx.ellipse(wisp.x, wisp.y, wisp.size * 1.8, wisp.size * 0.8, Math.sin(time * 0.5) * 0.2, 0, Math.PI * 2);
-        ctx.fill();
+        if (wisp.alpha > 0.002) {
+          ctx.globalAlpha = wisp.alpha;
+          const wW = wisp.size * 3.4;
+          const wH = wisp.size * 1.6;
+          ctx.drawImage(wispSprite, wisp.x - wW * 0.5, wisp.y - wH * 0.5, wW, wH);
+        }
 
         if (wisp.life >= wisp.maxLife || (wisp.alpha <= 0 && wisp.life > 50)) {
           wisps.splice(i, 1);
         }
       }
 
-      // Reactive Touch / Mouse Fog Dispersal Ripple
+      // 4. Reactive Touch / Mouse Fog Dispersal Ripple
       if (touchPointRef.current.active) {
-        const { x, y } = touchPointRef.current;
-        const touchGrad = ctx.createRadialGradient(x, y, 0, x, y, 160);
-        touchGrad.addColorStop(0, 'rgba(185, 28, 28, 0.08)');
-        touchGrad.addColorStop(0.5, 'rgba(59, 130, 246, 0.04)');
-        touchGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
-        ctx.fillStyle = touchGrad;
-        ctx.beginPath();
-        ctx.arc(x, y, 160, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.globalAlpha = 1;
+        ctx.drawImage(
+          touchSprite,
+          touchPointRef.current.x - 160,
+          touchPointRef.current.y - 160,
+          320,
+          320
+        );
       }
 
-      // Snow Flurries & Cold Blizzard Specks
-      ctx.fillStyle = 'rgba(230, 240, 255, 0.7)';
+      // 5. Batched Snow Flurries (4 bucketed fill passes, zero string allocations)
+      ctx.globalAlpha = 1;
       for (let i = 0; i < flakes.length; i++) {
         const f = flakes[i];
-        f.x += f.vx + Math.sin(f.phase + time) * 0.4;
-        f.y += f.vy;
-        f.phase += f.speed;
+        f.x += (f.vx + Math.sin(f.phase + time) * 0.35) * dtScale;
+        f.y += f.vy * dtScale;
+        f.phase += f.speed * dtScale;
 
-        // Wrap
         if (f.y > height + 10) {
           f.y = -10;
           f.x = Math.random() * width;
         }
         if (f.x < -10) f.x = width + 10;
         if (f.x > width + 10) f.x = -10;
+      }
 
-        const currentAlpha = (Math.sin(f.phase) * 0.5 + 0.5) * f.maxAlpha;
-        ctx.fillStyle = `rgba(215, 225, 245, ${currentAlpha})`;
+      for (let bucket = 0; bucket < 4; bucket++) {
+        ctx.fillStyle = FLAKES_ALPHA_STYLES[bucket];
         ctx.beginPath();
-        ctx.arc(f.x, f.y, f.radius, 0, Math.PI * 2);
+        for (let i = 0; i < flakes.length; i++) {
+          const f = flakes[i];
+          if (f.alphaBucket === bucket) {
+            ctx.rect(f.x, f.y, f.size, f.size);
+          }
+        }
         ctx.fill();
       }
 
@@ -276,14 +339,11 @@ export const DarkMistBackground: React.FC = () => {
       }
     };
 
-    const prefersReducedMotion =
-      typeof window !== 'undefined' &&
-      window.matchMedia &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-    render();
+    animationFrameId = requestAnimationFrame(render);
 
     return () => {
+      isRunning = false;
+      if (resizeTimer) clearTimeout(resizeTimer);
       window.removeEventListener('resize', handleResize);
       window.removeEventListener('mousemove', handlePointerMove);
       window.removeEventListener('touchmove', handlePointerMove);
@@ -294,24 +354,19 @@ export const DarkMistBackground: React.FC = () => {
   }, []);
 
   return (
-    <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden select-none">
-      {/* Animated Dark Mist Canvas */}
+    <div
+      className="fixed inset-0 pointer-events-none z-0 overflow-hidden select-none"
+      style={{ contain: 'strict' }}
+    >
+      {/* Hardware-composited Dark Mist Canvas */}
       <canvas
         ref={canvasRef}
-        className="w-full h-full block opacity-95 transition-opacity duration-1000"
+        className="w-full h-full block opacity-95 transform-gpu"
       />
 
-      {/* Atmospheric Moving Fog Overlays (CSS multi-layer for depth) */}
+      {/* Lightweight static vignette overlay */}
       <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/60 pointer-events-none" />
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-red-950/15 via-transparent to-transparent pointer-events-none mix-blend-screen" />
-      
-      {/* Subtle Scanline / Film Grain Texture Overlay */}
-      <div
-        className="absolute inset-0 opacity-[0.035] pointer-events-none"
-        style={{
-          backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E")`,
-        }}
-      />
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-red-950/15 via-transparent to-transparent pointer-events-none" />
     </div>
   );
 };

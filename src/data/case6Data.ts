@@ -197,5 +197,6 @@ export const CASE_6_DATA: CaseData = {
   },
   solutionBrief:
     'Phineas struck Captain Edmund Vale at 4:00 AM on the bridge of the Halcyon during the violent Atlantic squall, ripped the ship’s log from its binding, and smashed the transmitter. He melted into the passenger quarters, confident the 1,200-name manifest across 20 pages would hide him forever until the 7 sequential clues unmasked his slot at Page 14 (Row 9, Col 2).',
-  imageUrl: '/assets/aistudio/case_6_cover_d3217335.webp'
+  imageUrl: '/assets/aistudio/case_6_cover_d3217335.webp',
+  releasedAt: '2026-12-07T00:00:00.000Z'
 };

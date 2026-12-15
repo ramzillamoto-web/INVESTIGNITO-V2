@@ -82,6 +82,7 @@ export interface CaseData {
   imageUrl?: string;
   videoUrl?: string;
   videoEmbedUrl?: string;
+  releasedAt?: string;
 }
 
 export interface CaseProgress {
@@ -106,6 +107,8 @@ export interface CaseProgress {
   notes: string;
   checkedClues: number[]; // ids of clues user checked off as analyzed
   assistMode?: boolean; // toggle for automated non-cheat whole-rule milestone detection
+  firstSeenAt?: number | null; // account-synced timestamp when this case was first seen
+  agedToRedAt?: number | null; // account-synced timestamp when outline transitioned to red at 7 days
 }
 
 export type ViewMode = 'case_detail' | 'how_to_play';

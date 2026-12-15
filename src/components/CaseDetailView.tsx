@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import {
   ShieldAlert,
   Users,
@@ -40,6 +40,8 @@ import { formatTime, COOLDOWN_DURATION_MS } from '../utils/storage';
 import { RestartWarningModal } from './RestartWarningModal';
 import { HeartbeatSuspenseModal } from './HeartbeatSuspenseModal';
 import { recordLocalProgressEdit } from '../utils/persistence';
+import { isCaseAgedToRed } from '../utils/caseAging';
+import { LegalTab } from './LegalModal';
 
 export interface BrightColorOption {
   id: MarkingColor;
@@ -56,6 +58,205 @@ export const BRIGHT_MARKING_COLORS: BrightColorOption[] = [
   { id: 'orange', name: 'Orange', hex: '#ff9100' },
 ];
 
+const BRIGHT_COLOR_MAP: Record<MarkingColor, BrightColorOption> = {
+  pink: BRIGHT_MARKING_COLORS[0],
+  red: BRIGHT_MARKING_COLORS[1],
+  green: BRIGHT_MARKING_COLORS[2],
+  yellow: BRIGHT_MARKING_COLORS[3],
+  blue: BRIGHT_MARKING_COLORS[4],
+  orange: BRIGHT_MARKING_COLORS[5],
+};
+
+interface SuspectCardProps {
+  suspect: Suspect;
+  mark: SuspectMarking;
+  cardColorId: MarkingColor;
+  isModernCrossStyle: boolean;
+  activeColorHex: string;
+  activeColorName: string;
+  onMark: (suspect: Suspect, forceTool?: SuspectMarking) => void;
+}
+
+const SuspectCard = React.memo<SuspectCardProps>(
+  ({
+    suspect,
+    mark,
+    cardColorId,
+    isModernCrossStyle,
+    activeColorHex,
+    activeColorName,
+    onMark,
+  }) => {
+    const isCrossed = mark === 'cross';
+    const isCircled = mark === 'circle';
+    const cardColorConfig = BRIGHT_COLOR_MAP[cardColorId] || BRIGHT_MARKING_COLORS[0];
+    const isCardLightText =
+      cardColorId === 'yellow' || cardColorId === 'green' || cardColorId === 'blue';
+
+    return (
+      <div
+        id={`suspect-card-${suspect.id}`}
+        onClick={() => onMark(suspect)}
+        className={`relative p-1 sm:p-2.5 lg:p-3 rounded-md sm:rounded-lg border transition-[transform,opacity,border-color] duration-150 cursor-pointer select-none group flex flex-col justify-between touch-manipulation active:scale-[0.98] min-w-0 ${
+          isCrossed
+            ? isModernCrossStyle
+              ? 'bg-[#0a0a0a]/90 border-neutral-800 opacity-90 hover:opacity-100'
+              : 'bg-[#0a0a0a]/90 border-neutral-800 opacity-60 hover:opacity-90'
+            : isCircled
+            ? 'bg-neutral-900 shadow-lg'
+            : 'bg-[#0a0a0a] border-neutral-800 hover:border-neutral-600'
+        }`}
+        style={
+          isCircled
+            ? {
+                borderColor: cardColorConfig.hex,
+                boxShadow: `0 0 14px ${cardColorConfig.hex}50, inset 0 0 12px ${cardColorConfig.hex}15`,
+              }
+            : undefined
+        }
+      >
+        {/* Visual Overlays */}
+        {isCrossed && (
+          <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-10">
+            <div
+              className="w-full h-0.5 sm:h-1 rotate-6 transform"
+              style={{
+                backgroundColor: cardColorConfig.hex,
+                boxShadow: `0 0 8px ${cardColorConfig.hex}`,
+              }}
+            />
+            <span
+              className="absolute top-0.5 right-0.5 sm:top-1 sm:right-1 text-[7px] sm:text-[9px] font-mono font-black px-1 sm:px-1.5 py-0.2 rounded shadow-md leading-tight"
+              style={{
+                backgroundColor: cardColorConfig.hex,
+                color: isCardLightText ? '#000' : '#fff',
+                boxShadow: `0 0 8px ${cardColorConfig.hex}80`,
+              }}
+            >
+              ✕ OUT
+            </span>
+          </div>
+        )}
+
+        {isCircled && (
+          <span
+            className="absolute top-0.5 right-0.5 sm:top-1 sm:right-1 text-[7px] sm:text-[9px] font-mono font-black px-1 sm:px-1.5 py-0.2 rounded-full shadow-md leading-tight"
+            style={{
+              backgroundColor: cardColorConfig.hex,
+              color: isCardLightText ? '#000' : '#fff',
+              boxShadow: `0 0 8px ${cardColorConfig.hex}80`,
+            }}
+          >
+            ○ TARGET
+          </span>
+        )}
+
+        <div className="relative z-0 min-w-0 w-full flex flex-col justify-between flex-1">
+          {/* Top Row: Coordinates & Status Badge */}
+          <div className="flex items-center justify-between gap-1 mb-0.5 sm:mb-1 min-w-0">
+            <span className="text-[7px] sm:text-[8px] md:text-[9px] font-mono font-normal text-neutral-400">
+              R{suspect.row}:C{suspect.col}
+            </span>
+          </div>
+
+          {/* Pure Single Name - Thin, crisp, full width, no truncation */}
+          <div className="min-w-0 my-auto py-0.5">
+            <h3
+              className={`text-[9px] sm:text-[11px] md:text-xs lg:text-sm uppercase tracking-tight sm:tracking-normal whitespace-normal break-words leading-tight ${
+                isCrossed
+                  ? isModernCrossStyle
+                    ? 'line-through text-neutral-300 font-medium'
+                    : 'line-through text-neutral-500 font-light'
+                  : isCircled
+                  ? 'font-bold'
+                  : 'text-neutral-100 group-hover:text-red-400 font-light sm:font-normal'
+              }`}
+              style={isCircled ? { color: cardColorConfig.hex } : undefined}
+              title={suspect.name}
+            >
+              {suspect.name}
+            </h3>
+          </div>
+
+          {/* Role / Occupation (Exclusively on Desktop screens, removed on Mobile) */}
+          <p
+            className="hidden md:block text-[9px] lg:text-[10px] font-mono font-normal text-neutral-400 uppercase truncate mt-0.5 leading-tight"
+            title={suspect.role || 'Guest Registry Slot'}
+          >
+            {suspect.role || 'Guest Slot'}
+          </p>
+        </div>
+
+        {/* Quick Manual Buttons */}
+        <div
+          onClick={(e) => e.stopPropagation()}
+          className="mt-1 pt-1 sm:mt-1.5 sm:pt-1.5 border-t border-neutral-800/80 flex items-center justify-end gap-0.5 sm:gap-1.5"
+        >
+          <button
+            onClick={() => onMark(suspect, 'cross')}
+            className={`p-0.5 sm:p-1.5 rounded transition-colors touch-manipulation cursor-pointer border ${
+              isCrossed
+                ? 'shadow-sm'
+                : 'bg-neutral-800 hover:bg-neutral-700 border-neutral-700'
+            }`}
+            style={
+              isCrossed
+                ? {
+                    backgroundColor: cardColorConfig.hex,
+                    borderColor: cardColorConfig.hex,
+                    color: isCardLightText ? '#000' : '#fff',
+                  }
+                : undefined
+            }
+            title={`Cross Out with ${activeColorName}`}
+            aria-label={`Rule out ${suspect.name}`}
+          >
+            <XCircle
+              className="w-3 h-3 sm:w-3.5 sm:h-3.5"
+              style={{ color: !isCrossed ? activeColorHex : undefined }}
+            />
+          </button>
+
+          <button
+            onClick={() => onMark(suspect, 'circle')}
+            className={`p-0.5 sm:p-1.5 rounded transition-colors touch-manipulation cursor-pointer border ${
+              isCircled
+                ? 'shadow-sm'
+                : 'bg-neutral-800 hover:bg-neutral-700 border-neutral-700'
+            }`}
+            style={
+              isCircled
+                ? {
+                    backgroundColor: cardColorConfig.hex,
+                    borderColor: cardColorConfig.hex,
+                    color: isCardLightText ? '#000' : '#fff',
+                  }
+                : undefined
+            }
+            title={`Circle with ${activeColorName}`}
+            aria-label={`Circle ${suspect.name}`}
+          >
+            <Circle
+              className="w-3 h-3 sm:w-3.5 sm:h-3.5"
+              style={{ color: !isCircled ? activeColorHex : undefined }}
+            />
+          </button>
+
+          <button
+            onClick={() => onMark(suspect, 'none')}
+            className="p-0.5 sm:p-1.5 rounded bg-neutral-800 hover:bg-neutral-700 text-neutral-300 border border-neutral-700 transition-colors touch-manipulation cursor-pointer"
+            title="Erase"
+            aria-label={`Erase markings on ${suspect.name}`}
+          >
+            <Eraser className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
+          </button>
+        </div>
+      </div>
+    );
+  }
+);
+SuspectCard.displayName = 'SuspectCard';
+
 interface CaseDetailViewProps {
   caseItem: CaseData;
   progress: CaseProgress;
@@ -66,6 +267,7 @@ interface CaseDetailViewProps {
   onOpenHelp: () => void;
   onResetCase: () => void;
   onSwitchToCase?: (caseId: string) => void;
+  onOpenLegal?: (tab: LegalTab) => void;
 }
 
 export const CaseDetailView: React.FC<CaseDetailViewProps> = ({
@@ -78,6 +280,7 @@ export const CaseDetailView: React.FC<CaseDetailViewProps> = ({
   onOpenHelp,
   onResetCase,
   onSwitchToCase,
+  onOpenLegal,
 }) => {
   const [selectedTool, setSelectedTool] = useState<SuspectMarking>('cross');
   const [selectedColor, setSelectedColor] = useState<MarkingColor>(
@@ -92,10 +295,15 @@ export const CaseDetailView: React.FC<CaseDetailViewProps> = ({
   const [showDetails, setShowDetails] = useState<boolean>(false);
   const [highlightedClueRule, setHighlightedClueRule] = useState<number | null>(null);
 
+  const isCase9 = caseItem.id === 'case-009' || caseItem.id === 'case-9';
   const isCase8 = caseItem.id === 'case-008' || caseItem.id === 'case-8';
   const isCase7 = caseItem.id === 'case-007' || caseItem.id === 'case-7';
   const isCase6 = caseItem.id === 'case-006' || caseItem.id === 'case-6';
   const isCase5 = caseItem.id === 'case-5';
+  const isAgedToRed = isCaseAgedToRed(caseItem, progress);
+  const useCase9Theme = isCase9 && !isAgedToRed;
+  const useCase8Theme = isCase8 && !isAgedToRed;
+  const useCase7Theme = isCase7 && !isAgedToRed;
 
   const activeColorConfig = useMemo(() => {
     return BRIGHT_MARKING_COLORS.find((c) => c.id === selectedColor) || BRIGHT_MARKING_COLORS[0];
@@ -166,9 +374,50 @@ export const CaseDetailView: React.FC<CaseDetailViewProps> = ({
     });
   };
 
+  const isModernCrossStyle = useMemo(
+    () =>
+      [
+        'case-4',
+        'case-5',
+        'case-6',
+        'case-006',
+        'case-7',
+        'case-007',
+        'case-8',
+        'case-008',
+        'case-9',
+        'case-009',
+      ].includes(caseItem.id),
+    [caseItem.id]
+  );
+
+  const isModernGridLayout = useMemo(
+    () =>
+      [
+        'case-5',
+        'case-6',
+        'case-006',
+        'case-7',
+        'case-007',
+        'case-8',
+        'case-008',
+        'case-9',
+        'case-009',
+      ].includes(caseItem.id),
+    [caseItem.id]
+  );
+
+  // Refs for stable callbacks so SuspectCard never re-renders on stopwatch ticks
+  const selectedToolRef = useRef(selectedTool);
+  selectedToolRef.current = selectedTool;
+  const selectedColorRef = useRef(selectedColor);
+  selectedColorRef.current = selectedColor;
+  const progressRef = useRef(progress);
+  progressRef.current = progress;
+
   // Mark in progress on any interaction
-  const ensureInProgress = () => {
-    if (progress.status === 'unsolved') {
+  const ensureInProgress = useCallback(() => {
+    if (progressRef.current.status === 'unsolved') {
       const now = Date.now();
       onUpdateProgress((prev) => ({
         ...prev,
@@ -177,7 +426,7 @@ export const CaseDetailView: React.FC<CaseDetailViewProps> = ({
         lastActiveAt: now,
       }));
     }
-  };
+  }, [onUpdateProgress]);
 
   // Intense BEGIN Button Sequence State & Audio-Visual Impact
   const [isBeginningSequence, setIsBeginningSequence] = useState<boolean>(false);
@@ -334,60 +583,66 @@ export const CaseDetailView: React.FC<CaseDetailViewProps> = ({
     return () => clearInterval(timer);
   }, [progress.status, showHeartbeatSuspense, onUpdateProgress]);
 
-  // Handle Mark Suspect
-  const handleApplyMarking = (suspect: Suspect, forceTool?: SuspectMarking, forceColor?: MarkingColor) => {
-    recordLocalProgressEdit();
-    ensureInProgress();
-    const tool = forceTool || selectedTool;
-    const colorToUse = forceColor || selectedColor;
-    const currentMark = (progress.markings && progress.markings[suspect.id]) || 'none';
-    const currentColor = (progress.markingColors && progress.markingColors[suspect.id]) || (currentMark === 'circle' ? 'yellow' : 'pink');
+  // Handle Mark Suspect (stable callback so memoized SuspectCards skip re-renders on timer ticks)
+  const handleApplyMarking = useCallback(
+    (suspect: Suspect, forceTool?: SuspectMarking, forceColor?: MarkingColor) => {
+      recordLocalProgressEdit();
+      ensureInProgress();
+      const tool = forceTool || selectedToolRef.current;
+      const colorToUse = forceColor || selectedColorRef.current;
+      const currentProgress = progressRef.current;
+      const currentMark = (currentProgress.markings && currentProgress.markings[suspect.id]) || 'none';
+      const currentColor =
+        (currentProgress.markingColors && currentProgress.markingColors[suspect.id]) ||
+        (currentMark === 'circle' ? 'yellow' : 'pink');
 
-    // Tool Rule constraint: A player CANNOT circle a crossed name!
-    if (tool === 'circle' && currentMark === 'cross') {
-      setToolNotice(`Cannot circle "${suspect.name}" while crossed out. Use the Eraser first!`);
-      setTimeout(() => setToolNotice(null), 3500);
-      return;
-    }
+      // Tool Rule constraint: A player CANNOT circle a crossed name!
+      if (tool === 'circle' && currentMark === 'cross') {
+        setToolNotice(`Cannot circle "${suspect.name}" while crossed out. Use the Eraser first!`);
+        setTimeout(() => setToolNotice(null), 3500);
+        return;
+      }
 
-    // Toggle & recolor behavior
-    let nextMark: SuspectMarking = tool;
-    let nextColor: MarkingColor | undefined = colorToUse;
+      // Toggle & recolor behavior
+      let nextMark: SuspectMarking = tool;
+      let nextColor: MarkingColor | undefined = colorToUse;
 
-    if (tool === 'none') {
-      nextMark = 'none';
-      nextColor = undefined;
-    } else if (currentMark === tool) {
-      if (currentColor === colorToUse) {
+      if (tool === 'none') {
         nextMark = 'none';
         nextColor = undefined;
+      } else if (currentMark === tool) {
+        if (currentColor === colorToUse) {
+          nextMark = 'none';
+          nextColor = undefined;
+        } else {
+          nextMark = tool;
+          nextColor = colorToUse;
+        }
       } else {
         nextMark = tool;
         nextColor = colorToUse;
       }
-    } else {
-      nextMark = tool;
-      nextColor = colorToUse;
-    }
 
-    onUpdateProgress((prev) => {
-      const nextMarkings = { ...prev.markings };
-      const nextColors = { ...(prev.markingColors || {}) };
-      if (nextMark === 'none') {
-        delete nextMarkings[suspect.id];
-        delete nextColors[suspect.id];
-      } else {
-        nextMarkings[suspect.id] = nextMark;
-        nextColors[suspect.id] = nextColor!;
-      }
-      return {
-        ...prev,
-        markings: nextMarkings,
-        markingColors: nextColors,
-        lastActiveAt: Date.now(),
-      };
-    });
-  };
+      onUpdateProgress((prev) => {
+        const nextMarkings = { ...prev.markings };
+        const nextColors = { ...(prev.markingColors || {}) };
+        if (nextMark === 'none') {
+          delete nextMarkings[suspect.id];
+          delete nextColors[suspect.id];
+        } else {
+          nextMarkings[suspect.id] = nextMark;
+          nextColors[suspect.id] = nextColor!;
+        }
+        return {
+          ...prev,
+          markings: nextMarkings,
+          markingColors: nextColors,
+          lastActiveAt: Date.now(),
+        };
+      });
+    },
+    [ensureInProgress, onUpdateProgress]
+  );
 
   // Submit Accusation Warrant - triggers 3-second fast heartbeat suspense animation
   const handleSubmitAccusation = (e: React.FormEvent) => {
@@ -517,19 +772,47 @@ export const CaseDetailView: React.FC<CaseDetailViewProps> = ({
     });
   };
 
-  // Overall statistics
-  const crossedTotal = Object.values(progress.markings || {}).filter((m) => m === 'cross').length;
-  const circledTotal = Object.values(progress.markings || {}).filter((m) => m === 'circle').length;
+  // Pre-group suspects by row when using modern grid layout (O(n) once per page instead of 15x filter)
+  const suspectsByRow = useMemo(() => {
+    if (!isModernGridLayout) return null;
+    const map = new Map<number, Suspect[]>();
+    for (let r = 1; r <= 15; r++) {
+      map.set(r, []);
+    }
+    for (const s of suspectsOnCurrentPage) {
+      const list = map.get(s.row);
+      if (list) list.push(s);
+    }
+    return map;
+  }, [suspectsOnCurrentPage, isModernGridLayout]);
+
+  // Overall statistics (memoized on markings reference so 1s timer ticks skip O(n) scans)
+  const { crossedTotal, circledTotal } = useMemo(() => {
+    let crossed = 0;
+    let circled = 0;
+    const markings = progress.markings;
+    if (markings) {
+      for (const key in markings) {
+        const m = markings[key];
+        if (m === 'cross') crossed++;
+        else if (m === 'circle') circled++;
+      }
+    }
+    return { crossedTotal: crossed, circledTotal: circled };
+  }, [progress.markings]);
   const remainingSurviving = caseItem.suspects.length - crossedTotal;
 
   // If case is locked, show restricted clearance screen (unconditionally rendered after all hooks)
   if (isLocked) {
+    const isCase9Target = caseItem.id === 'case-009' || caseItem.id === 'case-9';
     const isCase8Target = caseItem.id === 'case-008' || caseItem.id === 'case-8';
     const isCase7Target = caseItem.id === 'case-007' || caseItem.id === 'case-7';
     const isCase6Target = caseItem.id === 'case-006' || caseItem.id === 'case-6';
     const isCase5Target = caseItem.id === 'case-5';
     const isCase4Target = caseItem.id === 'case-4';
-    const reqCaseTitle = isCase8Target
+    const reqCaseTitle = isCase9Target
+      ? 'Case 8: Curtain Call at the Hollowmere Opera'
+      : isCase8Target
       ? 'Case 7: The Avalanche at Kestrel Peak'
       : isCase7Target
       ? 'Case 6: The Last Voyage of the Halcyon'
@@ -543,12 +826,14 @@ export const CaseDetailView: React.FC<CaseDetailViewProps> = ({
 
     return (
       <div className="max-w-3xl mx-auto px-4 py-16 text-center space-y-6 animate-fade-in bg-[#0a0a0a] min-h-[70vh] flex flex-col items-center justify-center">
-        <div className={`w-20 h-20 rounded-2xl ${isCase8Target ? 'bg-emerald-950/80 border-2 border-emerald-500 text-emerald-400' : isCase7Target ? 'bg-purple-950/80 border-2 border-purple-500 text-purple-400' : 'bg-amber-950/80 border-2 border-amber-600 text-amber-400'} flex items-center justify-center shadow-2xl mx-auto`}>
+        <div className={`w-20 h-20 rounded-2xl ${isCase9Target ? 'bg-orange-950/80 border-2 border-orange-500 text-orange-400' : isCase8Target ? 'bg-emerald-950/80 border-2 border-emerald-500 text-emerald-400' : isCase7Target ? 'bg-purple-950/80 border-2 border-purple-500 text-purple-400' : 'bg-amber-950/80 border-2 border-amber-600 text-amber-400'} flex items-center justify-center shadow-2xl mx-auto`}>
           <Lock className="w-10 h-10" />
         </div>
         <div className="space-y-3">
-          <span className={`px-3.5 py-1 rounded ${isCase8Target ? 'bg-emerald-950/90 border border-emerald-700 text-emerald-300' : isCase7Target ? 'bg-purple-950/90 border border-purple-700 text-purple-300' : 'bg-amber-950/90 border border-amber-700 text-amber-300'} font-mono text-xs font-black uppercase tracking-widest inline-block`}>
-            {isCase8Target
+          <span className={`px-3.5 py-1 rounded ${isCase9Target ? 'bg-orange-950/90 border border-orange-700 text-orange-300' : isCase8Target ? 'bg-emerald-950/90 border border-emerald-700 text-emerald-300' : isCase7Target ? 'bg-purple-950/90 border border-purple-700 text-purple-300' : 'bg-amber-950/90 border border-amber-700 text-amber-300'} font-mono text-xs font-black uppercase tracking-widest inline-block`}>
+            {isCase9Target
+              ? 'RESTRICTED ACCESS • SOLVE CASE 8 FIRST'
+              : isCase8Target
               ? 'RESTRICTED ACCESS • SOLVE CASE 7 FIRST'
               : isCase7Target
               ? 'RESTRICTED ACCESS • SOLVE CASE 6 FIRST'
@@ -561,7 +846,9 @@ export const CaseDetailView: React.FC<CaseDetailViewProps> = ({
               : 'RESTRICTED ACCESS • LEVEL 3 CLEARANCE REQUIRED'}
           </span>
           <h1 className="text-3xl sm:text-4xl font-black font-display uppercase tracking-tight text-white">
-            {isCase8Target
+            {isCase9Target
+              ? 'Solve Case 8 first'
+              : isCase8Target
               ? 'Solve Case 7 first'
               : isCase7Target
               ? 'Solve Case 6 first'
@@ -580,10 +867,10 @@ export const CaseDetailView: React.FC<CaseDetailViewProps> = ({
         <div className="pt-4 flex flex-col sm:flex-row items-center justify-center gap-3 w-full max-w-md">
           {onSwitchToCase && (
             <button
-              onClick={() => onSwitchToCase(isCase8Target ? 'case-007' : isCase7Target ? 'case-006' : isCase6Target ? 'case-5' : isCase5Target ? 'case-4' : isCase4Target ? 'case-3' : 'case-2')}
+              onClick={() => onSwitchToCase(isCase9Target ? 'case-008' : isCase8Target ? 'case-007' : isCase7Target ? 'case-006' : isCase6Target ? 'case-5' : isCase5Target ? 'case-4' : isCase4Target ? 'case-3' : 'case-2')}
               className="w-full py-3.5 px-6 rounded-xl bg-red-600 hover:bg-red-500 text-white font-mono font-black text-sm uppercase tracking-wider transition-all shadow-lg flex items-center justify-center gap-2 cursor-pointer shadow-red-950/50"
             >
-              <span>{isCase8Target ? 'Play Case 7' : isCase7Target ? 'Play Case 6' : isCase6Target ? 'Play Case 5' : isCase5Target ? 'Play Case 4' : isCase4Target ? 'Play Case 3' : 'Investigate Case 2'}</span>
+              <span>{isCase9Target ? 'Play Case 8' : isCase8Target ? 'Play Case 7' : isCase7Target ? 'Play Case 6' : isCase6Target ? 'Play Case 5' : isCase5Target ? 'Play Case 4' : isCase4Target ? 'Play Case 3' : 'Investigate Case 2'}</span>
               <ArrowRight className="w-4 h-4" />
             </button>
           )}
@@ -592,191 +879,37 @@ export const CaseDetailView: React.FC<CaseDetailViewProps> = ({
     );
   }
 
-  // Render an individual suspect card
+  // Render helper delegates to memoized SuspectCard
+  const fallbackColorId: MarkingColor = progress.activeMarkColor || selectedColor || 'pink';
   const renderSuspectCard = (suspect: Suspect) => {
     const mark = (progress.markings && progress.markings[suspect.id]) || 'none';
-    const isCrossed = mark === 'cross';
-    const isCircled = mark === 'circle';
     const cardColorId: MarkingColor =
       (progress.markingColors && progress.markingColors[suspect.id]) ||
-      (isCircled ? 'yellow' : (progress.activeMarkColor || selectedColor || 'pink'));
-    const cardColorConfig =
-      BRIGHT_MARKING_COLORS.find((c) => c.id === cardColorId) || BRIGHT_MARKING_COLORS[0];
-    const isCardLightText = ['yellow', 'green', 'blue'].includes(cardColorId);
-
+      (mark === 'circle' ? 'yellow' : fallbackColorId);
     return (
-      <div
+      <SuspectCard
         key={suspect.id}
-        id={`suspect-card-${suspect.id}`}
-        onClick={() => handleApplyMarking(suspect)}
-        className={`relative p-1 sm:p-2.5 lg:p-3 rounded-md sm:rounded-lg border transition-all duration-150 cursor-pointer select-none group flex flex-col justify-between touch-manipulation active:scale-[0.98] min-w-0 ${
-          isCrossed
-            ? ['case-4', 'case-5', 'case-6', 'case-006', 'case-7', 'case-007', 'case-8', 'case-008'].includes(caseItem.id)
-              ? 'bg-[#0a0a0a]/90 border-neutral-800 opacity-90 hover:opacity-100'
-              : 'bg-[#0a0a0a]/90 border-neutral-800 opacity-60 hover:opacity-90'
-            : isCircled
-            ? 'bg-neutral-900 shadow-lg'
-            : 'bg-[#0a0a0a] border-neutral-800 hover:border-neutral-600'
-        }`}
-        style={
-          isCircled
-            ? {
-                borderColor: cardColorConfig.hex,
-                boxShadow: `0 0 14px ${cardColorConfig.hex}50, inset 0 0 12px ${cardColorConfig.hex}15`,
-              }
-            : undefined
-        }
-      >
-        {/* Visual Overlays */}
-        {isCrossed && (
-          <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-10">
-            <div
-              className="w-full h-0.5 sm:h-1 rotate-6 transform"
-              style={{
-                backgroundColor: cardColorConfig.hex,
-                boxShadow: `0 0 8px ${cardColorConfig.hex}`,
-              }}
-            />
-            <span
-              className="absolute top-0.5 right-0.5 sm:top-1 sm:right-1 text-[7px] sm:text-[9px] font-mono font-black px-1 sm:px-1.5 py-0.2 rounded shadow-md leading-tight"
-              style={{
-                backgroundColor: cardColorConfig.hex,
-                color: isCardLightText ? '#000' : '#fff',
-                boxShadow: `0 0 8px ${cardColorConfig.hex}80`,
-              }}
-            >
-              ✕ OUT
-            </span>
-          </div>
-        )}
-
-        {isCircled && (
-          <span
-            className="absolute top-0.5 right-0.5 sm:top-1 sm:right-1 text-[7px] sm:text-[9px] font-mono font-black px-1 sm:px-1.5 py-0.2 rounded-full shadow-md leading-tight"
-            style={{
-              backgroundColor: cardColorConfig.hex,
-              color: isCardLightText ? '#000' : '#fff',
-              boxShadow: `0 0 8px ${cardColorConfig.hex}80`,
-            }}
-          >
-            ○ TARGET
-          </span>
-        )}
-
-        <div className="relative z-0 min-w-0 w-full flex flex-col justify-between flex-1">
-          {/* Top Row: Coordinates & Status Badge */}
-          <div className="flex items-center justify-between gap-1 mb-0.5 sm:mb-1 min-w-0">
-            <span className="text-[7px] sm:text-[8px] md:text-[9px] font-mono font-normal text-neutral-400">
-              R{suspect.row}:C{suspect.col}
-            </span>
-          </div>
-
-          {/* Pure Single Name - Thin, crisp, full width, no truncation */}
-          <div className="min-w-0 my-auto py-0.5">
-            <h3
-              className={`text-[9px] sm:text-[11px] md:text-xs lg:text-sm uppercase tracking-tight sm:tracking-normal whitespace-normal break-words leading-tight ${
-                isCrossed
-                  ? ['case-4', 'case-5', 'case-6', 'case-006', 'case-7', 'case-007', 'case-8', 'case-008'].includes(caseItem.id)
-                    ? 'line-through text-neutral-300 font-medium'
-                    : 'line-through text-neutral-500 font-light'
-                  : isCircled
-                  ? 'font-bold'
-                  : 'text-neutral-100 group-hover:text-red-400 font-light sm:font-normal'
-              }`}
-              style={isCircled ? { color: cardColorConfig.hex } : undefined}
-              title={suspect.name}
-            >
-              {suspect.name}
-            </h3>
-          </div>
-
-          {/* Role / Occupation (Exclusively on Desktop screens, removed on Mobile) */}
-          <p
-            className="hidden md:block text-[9px] lg:text-[10px] font-mono font-normal text-neutral-400 uppercase truncate mt-0.5 leading-tight"
-            title={suspect.role || 'Guest Registry Slot'}
-          >
-            {suspect.role || 'Guest Slot'}
-          </p>
-        </div>
-
-        {/* Quick Manual Buttons */}
-        <div
-          onClick={(e) => e.stopPropagation()}
-          className="mt-1 pt-1 sm:mt-1.5 sm:pt-1.5 border-t border-neutral-800/80 flex items-center justify-end gap-0.5 sm:gap-1.5"
-        >
-          <button
-            onClick={() => handleApplyMarking(suspect, 'cross')}
-            className={`p-0.5 sm:p-1.5 rounded transition-colors touch-manipulation cursor-pointer border ${
-              isCrossed
-                ? 'shadow-sm'
-                : 'bg-neutral-800 hover:bg-neutral-700 border-neutral-700'
-            }`}
-            style={
-              isCrossed
-                ? {
-                    backgroundColor: cardColorConfig.hex,
-                    borderColor: cardColorConfig.hex,
-                    color: isCardLightText ? '#000' : '#fff',
-                  }
-                : undefined
-            }
-            title={`Cross Out with ${activeColorConfig.name}`}
-            aria-label={`Rule out ${suspect.name}`}
-          >
-            <XCircle
-              className="w-3 h-3 sm:w-3.5 sm:h-3.5"
-              style={{ color: !isCrossed ? activeColorConfig.hex : undefined }}
-            />
-          </button>
-
-          <button
-            onClick={() => handleApplyMarking(suspect, 'circle')}
-            className={`p-0.5 sm:p-1.5 rounded transition-colors touch-manipulation cursor-pointer border ${
-              isCircled
-                ? 'shadow-sm'
-                : 'bg-neutral-800 hover:bg-neutral-700 border-neutral-700'
-            }`}
-            style={
-              isCircled
-                ? {
-                    backgroundColor: cardColorConfig.hex,
-                    borderColor: cardColorConfig.hex,
-                    color: isCardLightText ? '#000' : '#fff',
-                  }
-                : undefined
-            }
-            title={`Circle with ${activeColorConfig.name}`}
-            aria-label={`Circle ${suspect.name}`}
-          >
-            <Circle
-              className="w-3 h-3 sm:w-3.5 sm:h-3.5"
-              style={{ color: !isCircled ? activeColorConfig.hex : undefined }}
-            />
-          </button>
-
-          <button
-            onClick={() => handleApplyMarking(suspect, 'none')}
-            className="p-0.5 sm:p-1.5 rounded bg-neutral-800 hover:bg-neutral-700 text-neutral-300 border border-neutral-700 transition-colors touch-manipulation cursor-pointer"
-            title="Erase"
-            aria-label={`Erase markings on ${suspect.name}`}
-          >
-            <Eraser className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
-          </button>
-        </div>
-      </div>
+        suspect={suspect}
+        mark={mark}
+        cardColorId={cardColorId}
+        isModernCrossStyle={isModernCrossStyle}
+        activeColorHex={activeColorConfig.hex}
+        activeColorName={activeColorConfig.name}
+        onMark={handleApplyMarking}
+      />
     );
   };
 
   return (
     <div className="max-w-7xl mx-auto px-2.5 sm:px-4 py-4 sm:py-8 space-y-4 sm:space-y-6 bg-[#0a0a0a] text-[#f5f5f5]">
       {/* 1. Case Premise & Atmosphere Banner */}
-      <div className={`bg-neutral-900 border-2 ${isCase7 ? 'border-purple-500 shadow-[0_0_35px_rgba(168,85,247,0.3)] ring-1 ring-purple-400/50' : 'border-neutral-800'} rounded-xl p-3.5 sm:p-6 lg:p-8 relative overflow-hidden shadow-2xl`}>
+      <div className={`bg-neutral-900 border-2 ${useCase7Theme ? 'border-purple-500 shadow-[0_0_35px_rgba(168,85,247,0.3)] ring-1 ring-purple-400/50' : 'border-neutral-800'} rounded-xl p-3.5 sm:p-6 lg:p-8 relative overflow-hidden shadow-2xl`}>
         <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-3.5 sm:gap-6">
           <div className="space-y-1.5 sm:space-y-3 flex-1 min-w-0">
             {/* Top metadata tags: on mobile, show only CASE N chip and status chip */}
             <div className="flex flex-wrap items-center gap-1.5 sm:gap-2.5">
               <span className={`px-2 sm:px-3 py-0.5 sm:py-1 rounded text-[10px] sm:text-xs font-mono font-black uppercase tracking-wider sm:tracking-widest ${
-                isCase7
+                useCase7Theme
                   ? 'bg-gradient-to-r from-purple-600 via-fuchsia-500 to-purple-700 text-white border border-purple-300 shadow-[0_0_12px_rgba(168,85,247,0.5)]'
                   : 'bg-red-600 text-white'
               } shrink-0`}>
@@ -821,7 +954,7 @@ export const CaseDetailView: React.FC<CaseDetailViewProps> = ({
             <h1 className="text-xl sm:text-3xl lg:text-5xl font-black font-display uppercase tracking-tight text-white leading-tight">
               {caseItem.title}
             </h1>
-            <p className={`text-xs sm:text-sm font-bold ${isCase7 ? 'text-purple-400' : 'text-red-500'} uppercase tracking-wide line-clamp-2 sm:line-clamp-none`}>
+            <p className={`text-xs sm:text-sm font-bold ${useCase7Theme ? 'text-purple-400' : 'text-red-500'} uppercase tracking-wide line-clamp-2 sm:line-clamp-none`}>
               {caseItem.tagline}
             </p>
             {/* Single small monospace line on mobile replacing separate page/suspect & difficulty chips */}
@@ -1131,12 +1264,12 @@ export const CaseDetailView: React.FC<CaseDetailViewProps> = ({
                   title="Click to inspect crime scene evidence photograph"
                 >
                   <div className={`absolute -inset-1 rounded-xl bg-gradient-to-tr ${
-                    isCase7
+                    useCase7Theme
                       ? 'from-purple-600/40 via-transparent to-fuchsia-500/30 group-hover:from-purple-600/60 group-hover:to-fuchsia-500/50'
                       : 'from-red-600/30 via-transparent to-red-500/20 group-hover:from-red-600/50 group-hover:to-red-500/40'
                   } blur-md pointer-events-none transition-all`} />
                   <div className={`relative aspect-square w-full rounded-xl bg-neutral-950 p-1.5 sm:p-2 border-2 ${
-                    isCase7
+                    useCase7Theme
                       ? 'border-purple-500/60 group-hover:border-purple-400 shadow-[0_0_20px_rgba(168,85,247,0.35)]'
                       : 'border-neutral-700 group-hover:border-red-500'
                   } shadow-xl overflow-hidden flex flex-col justify-between transition-colors`}>
@@ -1144,8 +1277,8 @@ export const CaseDetailView: React.FC<CaseDetailViewProps> = ({
                     {/* Top Crime Scene Badge */}
                     <div className="absolute top-2 left-2 right-2 z-20 flex items-center justify-between pointer-events-none">
                       <div className="flex items-center gap-1 px-1.5 py-0.5 rounded bg-black/80 backdrop-blur-md border border-neutral-800 text-[8px] sm:text-[9px] font-mono font-black uppercase text-neutral-200">
-                        <span className={`w-1.5 h-1.5 rounded-full ${isCase7 ? 'bg-purple-400' : 'bg-red-500'} animate-pulse inline-block`} />
-                        <Camera className={`w-2.5 h-2.5 ${isCase7 ? 'text-purple-400' : 'text-red-500'}`} />
+                        <span className={`w-1.5 h-1.5 rounded-full ${useCase7Theme ? 'bg-purple-400' : 'bg-red-500'} animate-pulse inline-block`} />
+                        <Camera className={`w-2.5 h-2.5 ${useCase7Theme ? 'text-purple-400' : 'text-red-500'}`} />
                         <span>SCENE • {caseItem.code}</span>
                       </div>
                       <span className="p-0.5 sm:p-1 rounded bg-black/80 text-neutral-400 border border-neutral-800 text-[8px] sm:text-[9px] font-mono">
@@ -1154,10 +1287,10 @@ export const CaseDetailView: React.FC<CaseDetailViewProps> = ({
                     </div>
 
                     {/* Forensic corner brackets */}
-                    <div className={`absolute top-1 left-1 w-2 h-2 sm:w-2.5 sm:h-2.5 border-t-2 border-l-2 ${isCase8 ? 'border-emerald-400' : isCase7 ? 'border-purple-400' : 'border-red-500'} z-20 pointer-events-none`} />
-                    <div className={`absolute top-1 right-1 w-2 h-2 sm:w-2.5 sm:h-2.5 border-t-2 border-r-2 ${isCase8 ? 'border-emerald-400' : isCase7 ? 'border-purple-400' : 'border-red-500'} z-20 pointer-events-none`} />
-                    <div className={`absolute bottom-1 left-1 w-2 h-2 sm:w-2.5 sm:h-2.5 border-b-2 border-l-2 ${isCase8 ? 'border-emerald-400' : isCase7 ? 'border-purple-400' : 'border-red-500'} z-20 pointer-events-none`} />
-                    <div className={`absolute bottom-1 right-1 w-2 h-2 sm:w-2.5 sm:h-2.5 border-b-2 border-r-2 ${isCase8 ? 'border-emerald-400' : isCase7 ? 'border-purple-400' : 'border-red-500'} z-20 pointer-events-none`} />
+                    <div className={`absolute top-1 left-1 w-2 h-2 sm:w-2.5 sm:h-2.5 border-t-2 border-l-2 ${useCase9Theme ? 'border-orange-400' : useCase8Theme ? 'border-emerald-400' : useCase7Theme ? 'border-purple-400' : 'border-red-500'} z-20 pointer-events-none`} />
+                    <div className={`absolute top-1 right-1 w-2 h-2 sm:w-2.5 sm:h-2.5 border-t-2 border-r-2 ${useCase9Theme ? 'border-orange-400' : useCase8Theme ? 'border-emerald-400' : useCase7Theme ? 'border-purple-400' : 'border-red-500'} z-20 pointer-events-none`} />
+                    <div className={`absolute bottom-1 left-1 w-2 h-2 sm:w-2.5 sm:h-2.5 border-b-2 border-l-2 ${useCase9Theme ? 'border-orange-400' : useCase8Theme ? 'border-emerald-400' : useCase7Theme ? 'border-purple-400' : 'border-red-500'} z-20 pointer-events-none`} />
+                    <div className={`absolute bottom-1 right-1 w-2 h-2 sm:w-2.5 sm:h-2.5 border-b-2 border-r-2 ${useCase9Theme ? 'border-orange-400' : useCase8Theme ? 'border-emerald-400' : useCase7Theme ? 'border-purple-400' : 'border-red-500'} z-20 pointer-events-none`} />
 
                     {/* Square Image View */}
                     <div className="relative w-full h-full rounded-lg overflow-hidden bg-black flex items-center justify-center">
@@ -1170,6 +1303,8 @@ export const CaseDetailView: React.FC<CaseDetailViewProps> = ({
                             ? '/images/case-3-scene.jpg'
                             : caseItem.id === 'case-4'
                             ? '/images/case-4-scene.jpg'
+                            : (caseItem.id === 'case-009' || caseItem.id === 'case-9')
+                            ? '/images/case-9-scene.jpg'
                             : (caseItem.id === 'case-008' || caseItem.id === 'case-8')
                             ? '/images/case-8-scene.webp'
                             : (caseItem.id === 'case-007' || caseItem.id === 'case-7')
@@ -1275,14 +1410,18 @@ export const CaseDetailView: React.FC<CaseDetailViewProps> = ({
             }}
             className={`w-full p-2.5 sm:p-4 rounded-xl border-2 transition-all duration-200 flex items-center justify-between gap-2 sm:gap-3 text-left cursor-pointer group select-none touch-manipulation active:scale-[0.99] ${
               activeSection === 'ledger'
-                ? isCase8
+                ? useCase9Theme
+                  ? 'bg-orange-950/80 border-orange-500 shadow-xl shadow-orange-900/60 ring-2 ring-orange-500/80'
+                  : useCase8Theme
                   ? 'bg-emerald-950/80 border-emerald-500 shadow-xl shadow-emerald-900/60 ring-2 ring-emerald-500/80'
-                  : isCase7
+                  : useCase7Theme
                   ? 'bg-purple-950/80 border-purple-500 shadow-xl shadow-purple-900/60 ring-2 ring-purple-500/80 animate-pumping-purple'
                   : 'bg-amber-950/80 border-amber-500 shadow-xl shadow-amber-900/60 ring-2 ring-amber-500/80 animate-pumping-gold'
-                : isCase8
+                : useCase9Theme
+                  ? 'bg-orange-950/30 border-orange-800/80 hover:border-orange-500 hover:bg-orange-950/50 text-neutral-300 hover:text-white hover:shadow-lg hover:shadow-orange-950/50'
+                  : useCase8Theme
                   ? 'bg-emerald-950/30 border-emerald-800/80 hover:border-emerald-500 hover:bg-emerald-950/50 text-neutral-300 hover:text-white hover:shadow-lg hover:shadow-emerald-950/50'
-                  : isCase7
+                  : useCase7Theme
                   ? 'bg-purple-950/30 border-purple-800/80 hover:border-purple-500 hover:bg-purple-950/50 text-neutral-300 hover:text-white hover:shadow-lg hover:shadow-purple-950/50 animate-pumping-purple'
                   : 'bg-amber-950/30 border-amber-800/80 hover:border-amber-500 hover:bg-amber-950/50 text-neutral-300 hover:text-white hover:shadow-lg hover:shadow-amber-950/50 animate-pumping-gold'
             }`}
@@ -1291,14 +1430,18 @@ export const CaseDetailView: React.FC<CaseDetailViewProps> = ({
               <div
                 className={`w-8 h-8 sm:w-10 sm:h-10 rounded-lg flex items-center justify-center text-xs font-mono font-black shadow-md transition-all shrink-0 ${
                   activeSection === 'ledger'
-                    ? isCase8
+                    ? useCase9Theme
+                      ? 'bg-orange-500 text-black shadow-orange-400/50 ring-2 ring-orange-300'
+                      : useCase8Theme
                       ? 'bg-emerald-500 text-black shadow-emerald-400/50 ring-2 ring-emerald-300'
-                      : isCase7
+                      : useCase7Theme
                       ? 'bg-purple-500 text-white shadow-purple-400/50 ring-2 ring-purple-300'
                       : 'bg-amber-500 text-black shadow-amber-400/50 ring-2 ring-amber-300'
-                    : isCase8
+                    : useCase9Theme
+                      ? 'bg-orange-900/80 text-orange-200 group-hover:bg-orange-500 group-hover:text-black'
+                      : useCase8Theme
                       ? 'bg-emerald-900/80 text-emerald-200 group-hover:bg-emerald-500 group-hover:text-black'
-                      : isCase7
+                      : useCase7Theme
                       ? 'bg-purple-900/80 text-purple-200 group-hover:bg-purple-500 group-hover:text-white'
                       : 'bg-amber-900/80 text-amber-200 group-hover:bg-amber-500 group-hover:text-black'
                 }`}
@@ -1309,14 +1452,14 @@ export const CaseDetailView: React.FC<CaseDetailViewProps> = ({
                 <span className="text-xs sm:text-sm font-black font-display uppercase tracking-tight text-white block truncate">
                   Registry Ledger
                 </span>
-                <span className={`text-[9px] sm:text-[10px] font-mono font-bold ${isCase8 ? 'text-emerald-200/80' : isCase7 ? 'text-purple-200/80' : 'text-amber-200/80'} block mt-0.5 truncate`}>
-                  Page {currentPage}/{caseItem.totalPages}{!['case-4', 'case-5', 'case-6', 'case-006', 'case-7', 'case-007', 'case-8', 'case-008'].includes(caseItem.id) ? ` • ${remainingSurviving} Remaining` : ''}
+                <span className={`text-[9px] sm:text-[10px] font-mono font-bold ${useCase9Theme ? 'text-orange-200/80' : useCase8Theme ? 'text-emerald-200/80' : useCase7Theme ? 'text-purple-200/80' : 'text-amber-200/80'} block mt-0.5 truncate`}>
+                  Page {currentPage}/{caseItem.totalPages}{!['case-4', 'case-5', 'case-6', 'case-006', 'case-7', 'case-007', 'case-8', 'case-008', 'case-9', 'case-009'].includes(caseItem.id) ? ` • ${remainingSurviving} Remaining` : ''}
                 </span>
               </div>
             </div>
-            <div className={`${isCase8 ? 'text-emerald-400' : isCase7 ? 'text-purple-400' : 'text-amber-400'} group-hover:text-white pointer-events-none transition-transform duration-200 shrink-0`}>
+            <div className={`${useCase9Theme ? 'text-orange-400' : useCase8Theme ? 'text-emerald-400' : useCase7Theme ? 'text-purple-400' : 'text-amber-400'} group-hover:text-white pointer-events-none transition-transform duration-200 shrink-0`}>
               {activeSection === 'ledger' ? (
-                <ChevronUp className={`w-4 h-4 sm:w-5 sm:h-5 ${isCase8 ? 'text-emerald-400' : isCase7 ? 'text-purple-400' : 'text-amber-400'}`} />
+                <ChevronUp className={`w-4 h-4 sm:w-5 sm:h-5 ${useCase9Theme ? 'text-orange-400' : useCase8Theme ? 'text-emerald-400' : useCase7Theme ? 'text-purple-400' : 'text-amber-400'}`} />
               ) : (
                 <ChevronDown className="w-4 h-4 sm:w-5 sm:h-5" />
               )}
@@ -1403,7 +1546,7 @@ export const CaseDetailView: React.FC<CaseDetailViewProps> = ({
 
       {/* 3. REGISTRY LEDGER (Expandable Panel) */}
       {activeSection === 'ledger' && (
-        <div id="panel-ledger" className={`space-y-4 sm:space-y-6 animate-fade-in border-2 ${isCase8 ? 'border-emerald-600/70 shadow-[0_0_30px_rgba(34,197,94,0.2)]' : isCase7 ? 'border-purple-600/70 shadow-[0_0_30px_rgba(168,85,247,0.2)]' : 'border-amber-600/60'} rounded-2xl p-2.5 sm:p-5 bg-black/40 pb-6 sm:pb-8`}>
+        <div id="panel-ledger" className={`space-y-4 sm:space-y-6 animate-fade-in border-2 ${useCase9Theme ? 'border-orange-600/70 shadow-[0_0_30px_rgba(249,115,22,0.2)]' : useCase8Theme ? 'border-emerald-600/70 shadow-[0_0_30px_rgba(34,197,94,0.2)]' : useCase7Theme ? 'border-purple-600/70 shadow-[0_0_30px_rgba(168,85,247,0.2)]' : 'border-amber-600/60'} rounded-2xl p-2.5 sm:p-5 bg-black/40 pb-6 sm:pb-8`}>
           {/* 60-Name Ledger Container */}
           <div className="bg-neutral-900 border-2 border-neutral-800 rounded-xl p-2.5 sm:p-5 lg:p-6 shadow-xl">
             {/* Sticky Header & Search & Tool Controls (Directly in the header as circled) */}
@@ -1413,10 +1556,10 @@ export const CaseDetailView: React.FC<CaseDetailViewProps> = ({
                   onClick={() => toggleSection('ledger')}
                   className="cursor-pointer select-none group"
                 >
-                  <h2 className={`text-sm sm:text-lg font-black font-display uppercase tracking-tight text-white ${isCase8 ? 'group-hover:text-emerald-400' : isCase7 ? 'group-hover:text-purple-400' : 'group-hover:text-amber-400'} transition-colors flex items-center gap-1.5 sm:gap-2`}>
-                    <FileSpreadsheet className={`w-3.5 h-3.5 sm:w-5 sm:h-5 ${isCase8 ? 'text-emerald-400' : isCase7 ? 'text-purple-400' : 'text-amber-500'}`} />
+                  <h2 className={`text-sm sm:text-lg font-black font-display uppercase tracking-tight text-white ${useCase9Theme ? 'group-hover:text-orange-400' : useCase8Theme ? 'group-hover:text-emerald-400' : useCase7Theme ? 'group-hover:text-purple-400' : 'group-hover:text-amber-400'} transition-colors flex items-center gap-1.5 sm:gap-2`}>
+                    <FileSpreadsheet className={`w-3.5 h-3.5 sm:w-5 sm:h-5 ${useCase9Theme ? 'text-orange-400' : useCase8Theme ? 'text-emerald-400' : useCase7Theme ? 'text-purple-400' : 'text-amber-500'}`} />
                     Registry Ledger ({caseItem.namesPerPage} Names • {caseItem.namesPerPage === 50 ? '2 Aisle Sections' : '4 Cols × 15 Rows'})
-                    <span className={`text-[9px] sm:text-xs font-mono ${isCase8 ? 'text-emerald-400/80' : isCase7 ? 'text-purple-400/80' : 'text-amber-400/80'} font-normal`}>[Click to close]</span>
+                    <span className={`text-[9px] sm:text-xs font-mono ${useCase9Theme ? 'text-orange-400/80' : useCase8Theme ? 'text-emerald-400/80' : useCase7Theme ? 'text-purple-400/80' : 'text-amber-400/80'} font-normal`}>[Click to close]</span>
                   </h2>
                   <span className="text-[10px] sm:text-xs font-mono font-bold text-neutral-400 uppercase tracking-wide">
                     Click card to apply {selectedTool === 'none' ? 'ERASER' : `${selectedTool.toUpperCase()} TOOL`}
@@ -1425,8 +1568,8 @@ export const CaseDetailView: React.FC<CaseDetailViewProps> = ({
 
                 {/* Right side controls: Search Filter + Sticky Expanding Tool Button in the circled spot */}
                 <div className="flex items-center gap-2 sm:gap-3 flex-wrap">
-                  {/* Search Filter (hidden for Case 4, Case 5, Case 6, Case 7 & Case 8) */}
-                  {!['case-4', 'case-5', 'case-6', 'case-006', 'case-7', 'case-007', 'case-8', 'case-008'].includes(caseItem.id) && (
+                  {/* Search Filter (hidden for Case 4, Case 5, Case 6, Case 7, Case 8 & Case 9) */}
+                  {!['case-4', 'case-5', 'case-6', 'case-006', 'case-7', 'case-007', 'case-8', 'case-008', 'case-9', 'case-009'].includes(caseItem.id) && (
                     <div className="relative">
                       <Search className="w-3 h-3 sm:w-4 sm:h-4 absolute left-2 sm:left-3 top-1/2 -translate-y-1/2 text-neutral-500" />
                       <input
@@ -1619,7 +1762,7 @@ export const CaseDetailView: React.FC<CaseDetailViewProps> = ({
                       <span className="px-1.5 py-0.5 rounded bg-neutral-900 border border-neutral-800 text-amber-400">
                         ○ {circledTotal}
                       </span>
-                      {!['case-4', 'case-5', 'case-6', 'case-006', 'case-7', 'case-007', 'case-8', 'case-008'].includes(caseItem.id) && (
+                      {!['case-4', 'case-5', 'case-6', 'case-006', 'case-7', 'case-007', 'case-8', 'case-008', 'case-9', 'case-009'].includes(caseItem.id) && (
                         <span className="px-1.5 py-0.5 rounded bg-neutral-900 border border-neutral-800 text-neutral-300">
                           {remainingSurviving} LEFT
                         </span>
@@ -1651,17 +1794,17 @@ export const CaseDetailView: React.FC<CaseDetailViewProps> = ({
               )}
             </div>
 
-            {/* Column labels for Case 4, Case 5, Case 6, Case 7 & Case 8 (Columns 1-4) */}
-            {['case-4', 'case-5', 'case-6', 'case-006', 'case-7', 'case-007', 'case-8', 'case-008'].includes(caseItem.id) && (
+            {/* Column labels for Case 4, Case 5, Case 6, Case 7, Case 8 & Case 9 (Columns 1-4) */}
+            {isModernCrossStyle && (
               <div
                 className={`grid ${
-                  ['case-5', 'case-6', 'case-006', 'case-7', 'case-007', 'case-8', 'case-008'].includes(caseItem.id)
+                  isModernGridLayout
                     ? 'grid-cols-[20px_repeat(4,1fr)] sm:grid-cols-[28px_repeat(4,1fr)]'
                     : 'grid-cols-4'
                 } gap-1 sm:gap-2.5 lg:gap-3 mb-1.5 font-mono text-[8px] sm:text-[10px] text-neutral-400 text-center font-bold tracking-wider select-none`}
               >
-                {['case-5', 'case-6', 'case-006', 'case-7', 'case-007', 'case-8', 'case-008'].includes(caseItem.id) && (
-                  <span className={`py-0.5 rounded bg-neutral-950 border ${isCase8 ? 'border-emerald-600/40 text-emerald-400' : isCase7 ? 'border-purple-600/40 text-purple-400' : 'border-amber-600/40 text-amber-400'} font-black`}>
+                {isModernGridLayout && (
+                  <span className={`py-0.5 rounded bg-neutral-950 border ${useCase9Theme ? 'border-orange-600/40 text-orange-400' : useCase8Theme ? 'border-emerald-600/40 text-emerald-400' : useCase7Theme ? 'border-purple-600/40 text-purple-400' : 'border-amber-600/40 text-amber-400'} font-black`}>
                     ROW
                   </span>
                 )}
@@ -1672,22 +1815,22 @@ export const CaseDetailView: React.FC<CaseDetailViewProps> = ({
               </div>
             )}
 
-            {/* Suspects Grid (with Row numbers 1-15 down the left for Case 5, Case 6, Case 7 & Case 8) */}
+            {/* Suspects Grid (with Row numbers 1-15 down the left for Case 5, Case 6, Case 7, Case 8 & Case 9) */}
             <div
               className={`grid ${
-                ['case-5', 'case-6', 'case-006', 'case-7', 'case-007', 'case-8', 'case-008'].includes(caseItem.id)
+                isModernGridLayout
                   ? 'grid-cols-[20px_repeat(4,1fr)] sm:grid-cols-[28px_repeat(4,1fr)]'
                   : 'grid-cols-4'
               } gap-1 sm:gap-2.5 lg:gap-3 mb-4 sm:mb-6`}
             >
-              {['case-5', 'case-6', 'case-006', 'case-7', 'case-007', 'case-8', 'case-008'].includes(caseItem.id)
+              {suspectsByRow
                 ? Array.from({ length: 15 }, (_, rowIndex) => {
                     const rowNum = rowIndex + 1;
-                    const rowSuspects = suspectsOnCurrentPage.filter((s) => s.row === rowNum);
+                    const rowSuspects = suspectsByRow.get(rowNum) || [];
                     return (
                       <React.Fragment key={`row-group-${rowNum}`}>
                         <div
-                          className={`flex items-center justify-center font-mono text-[8px] sm:text-xs font-black ${isCase8 ? 'text-emerald-400 border-emerald-600/30' : isCase7 ? 'text-purple-400 border-purple-600/30' : 'text-amber-400 border-amber-600/30'} bg-neutral-950 border rounded py-1 select-none shadow-sm`}
+                          className={`flex items-center justify-center font-mono text-[8px] sm:text-xs font-black ${useCase9Theme ? 'text-orange-400 border-orange-600/30' : useCase8Theme ? 'text-emerald-400 border-emerald-600/30' : useCase7Theme ? 'text-purple-400 border-purple-600/30' : 'text-amber-400 border-amber-600/30'} bg-neutral-950 border rounded py-1 select-none shadow-sm`}
                           title={`Row ${rowNum}`}
                         >
                           {rowNum}
@@ -1787,13 +1930,25 @@ export const CaseDetailView: React.FC<CaseDetailViewProps> = ({
                         ? [
                             { label: 'P21–25', start: 21 },
                             { label: 'P26–30', start: 26 },
-                            ...(caseItem.totalPages >= 31 ? [{ label: 'P31', start: 31 }] : []),
+                            ...(caseItem.totalPages >= 31
+                              ? [
+                                  {
+                                    label:
+                                      caseItem.totalPages >= 33
+                                        ? `P31–${caseItem.totalPages}`
+                                        : caseItem.totalPages === 32
+                                        ? 'P31–32'
+                                        : 'P31',
+                                    start: 31,
+                                  },
+                                ]
+                              : []),
                           ]
                         : []),
                     ].map((block) => {
                       const isActiveBlock =
-                        block.label === 'P31'
-                          ? currentPage === 31
+                        block.start === 31
+                          ? currentPage >= 31 && currentPage <= caseItem.totalPages
                           : currentPage >= block.start && currentPage < block.start + 5;
                       return (
                         <button
@@ -1802,9 +1957,11 @@ export const CaseDetailView: React.FC<CaseDetailViewProps> = ({
                           onClick={() => setCurrentPage(block.start)}
                           className={`px-2 py-0.5 rounded text-[9px] font-mono font-bold transition-colors cursor-pointer border ${
                             isActiveBlock
-                              ? isCase8
+                              ? useCase9Theme
+                                ? 'bg-orange-500/20 text-orange-300 border-orange-500/50 shadow-[0_0_8px_rgba(249,115,22,0.3)]'
+                                : useCase8Theme
                                 ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/50 shadow-[0_0_8px_rgba(34,197,94,0.3)]'
-                                : isCase7
+                                : useCase7Theme
                                 ? 'bg-purple-500/20 text-purple-300 border-purple-500/50'
                                 : 'bg-amber-500/20 text-amber-300 border-amber-500/50'
                               : 'bg-neutral-900 text-neutral-400 hover:text-white border-neutral-800'
@@ -1869,12 +2026,12 @@ export const CaseDetailView: React.FC<CaseDetailViewProps> = ({
                   setShowRestartModal(true);
                 }}
                 className={`px-3 sm:px-4 py-1.5 sm:py-2 rounded-lg ${
-                  isCase7
+                  useCase7Theme
                     ? 'bg-gradient-to-r from-purple-500 to-fuchsia-500 hover:from-purple-400 hover:to-fuchsia-400 text-white border border-purple-300'
                     : 'bg-gradient-to-r from-amber-400 to-amber-300 hover:from-amber-300 hover:to-amber-200 text-neutral-950 border border-amber-200'
                 } text-[10px] sm:text-xs font-mono font-black uppercase transition-all flex items-center gap-1.5 cursor-pointer shadow-md`}
               >
-                <RotateCcw className={`w-3.5 h-3.5 ${isCase7 ? 'text-white' : 'text-neutral-950'} stroke-[2.5]`} />
+                <RotateCcw className={`w-3.5 h-3.5 ${useCase7Theme ? 'text-white' : 'text-neutral-950'} stroke-[2.5]`} />
                 <span>Restart Case</span>
               </button>
 
@@ -2073,7 +2230,9 @@ export const CaseDetailView: React.FC<CaseDetailViewProps> = ({
               <img
                 src={
                   caseItem.imageUrl ||
-                  (caseItem.id === 'case-008' || caseItem.id === 'case-8'
+                  (caseItem.id === 'case-009' || caseItem.id === 'case-9'
+                    ? '/images/case-9-scene.jpg'
+                    : caseItem.id === 'case-008' || caseItem.id === 'case-8'
                     ? '/images/case-8-scene.webp'
                     : caseItem.id === 'case-007' || caseItem.id === 'case-7'
                     ? '/images/case-7-scene.jpg'
@@ -2107,6 +2266,30 @@ export const CaseDetailView: React.FC<CaseDetailViewProps> = ({
           </div>
         </div>
       )}
+
+      {/* Case View Legal & Copyright Strip */}
+      <footer className="pt-4 pb-6 border-t border-neutral-800/80 flex flex-col sm:flex-row items-center justify-between gap-2 text-[10px] sm:text-[11px] font-mono text-neutral-500">
+        <span>&copy; 2025&ndash;2026 Investignito &bull; Corex Books. All Rights Reserved.</span>
+        {onOpenLegal && (
+          <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1">
+            <button type="button" onClick={() => onOpenLegal('terms')} className="hover:text-white underline cursor-pointer">
+              Terms
+            </button>
+            <button type="button" onClick={() => onOpenLegal('privacy')} className="hover:text-white underline cursor-pointer">
+              Privacy
+            </button>
+            <button type="button" onClick={() => onOpenLegal('cookies')} className="hover:text-white underline cursor-pointer">
+              Cookies &amp; Cache
+            </button>
+            <button type="button" onClick={() => onOpenLegal('copyright')} className="hover:text-white underline cursor-pointer">
+              Copyrights
+            </button>
+            <button type="button" onClick={() => onOpenLegal('disclaimer')} className="hover:text-white underline cursor-pointer">
+              Disclaimer
+            </button>
+          </div>
+        )}
+      </footer>
     </div>
   );
 };

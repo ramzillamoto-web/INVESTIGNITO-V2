@@ -196,5 +196,6 @@ export const CASE_8_DATA: CaseData = {
   },
   solutionBrief:
     'Simon poisoned prima donna Isolde Valentin on centre stage during the chandelier blackout at the Hollowmere Opera House. He slipped back into the masked throng across the 31 pages of the box-office ledger, but the 7 forensic clues uniquely identified his location on Page 19, Row 6, Column 2.',
-  imageUrl: '/images/case-8-scene.webp'
+  imageUrl: '/images/case-8-scene.webp',
+  releasedAt: '2026-12-13T12:00:00.000Z'
 };

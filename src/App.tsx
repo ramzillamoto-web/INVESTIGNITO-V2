@@ -47,6 +47,10 @@ import {
 import { AuthModal } from './components/AuthModal';
 import { CrossCrimeButton } from './components/CrossCrimeButton';
 import { useCloudSave } from './hooks/useCloudSave';
+import { syncAccountCaseAging } from './utils/caseAging';
+import { LegalModal, LegalTab } from './components/LegalModal';
+import { CookieConsentBanner } from './components/CookieConsentBanner';
+import { getLegalConsent, saveLegalConsent } from './utils/legalConsent';
 
 export default function App() {
   // Add to Device state and prompt handling
@@ -100,6 +104,27 @@ export default function App() {
   // Detective account & authentication state
   const [userSession, setUserSession] = useState<UserSession | null>(() => getUserSession());
   const [showAuthModal, setShowAuthModal] = useState<boolean>(false);
+
+  // Legal documentation modal & cookie/storage consent banner state (isolated from player progress)
+  const [legalModalTab, setLegalModalTab] = useState<LegalTab | null>(null);
+  const [showCookieBanner, setShowCookieBanner] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false;
+    return getLegalConsent() === null;
+  });
+
+  const handleOpenLegal = (tab: LegalTab = 'terms') => {
+    setLegalModalTab(tab);
+  };
+
+  const handleAcceptAllCookies = () => {
+    saveLegalConsent('all');
+    setShowCookieBanner(false);
+  };
+
+  const handleEssentialOnlyCookies = () => {
+    saveLegalConsent('essential');
+    setShowCookieBanner(false);
+  };
 
   // In-App browser banner state (Instagram, TikTok, Facebook, etc.)
   const [showInAppBanner, setShowInAppBanner] = useState<boolean>(() => {
@@ -176,6 +201,24 @@ export default function App() {
     if (!isCloudLoaded) return;
     saveAllProgress(allProgress);
   }, [allProgress, isCloudLoaded]);
+
+  // Tie per-case 7-day release/first-seen aging state to the player's account (never alters gameplay progress)
+  useEffect(() => {
+    if (!isCloudLoaded) return;
+    const runAgingSync = () => {
+      setAllProgress((prev) => {
+        const { nextProgress, changed } = syncAccountCaseAging(CASES_DATA, prev, Date.now());
+        if (changed) {
+          allProgressRef.current = nextProgress;
+          return nextProgress;
+        }
+        return prev;
+      });
+    };
+    runAgingSync();
+    const timer = setInterval(runAgingSync, 60 * 1000);
+    return () => clearInterval(timer);
+  }, [isCloudLoaded, userSession?.username]);
 
   const allProgressRef = useRef(allProgress);
   allProgressRef.current = allProgress;
@@ -311,6 +354,8 @@ export default function App() {
       setUnlockedCaseBanner('case-007');
     } else if (selectedCase.id === 'case-007' || selectedCase.id === 'case-7') {
       setUnlockedCaseBanner('case-008');
+    } else if (selectedCase.id === 'case-008' || selectedCase.id === 'case-8') {
+      setUnlockedCaseBanner('case-009');
     }
   };
 
@@ -352,7 +397,12 @@ export default function App() {
     (selectedCase.id === 'case-008' || selectedCase.id === 'case-8') &&
     allProgress['case-007']?.status !== 'solved' &&
     allProgress['case-7']?.status !== 'solved';
-  const isCurrentCaseLocked = isCase3Locked || isCase4Locked || isCase5Locked || isCase6Locked || isCase7Locked || isCase8Locked;
+  const isCase9Locked =
+    !isMaster &&
+    (selectedCase.id === 'case-009' || selectedCase.id === 'case-9') &&
+    allProgress['case-008']?.status !== 'solved' &&
+    allProgress['case-8']?.status !== 'solved';
+  const isCurrentCaseLocked = isCase3Locked || isCase4Locked || isCase5Locked || isCase6Locked || isCase7Locked || isCase8Locked || isCase9Locked;
 
   const handleOpenSubscription = () => {
     window.open('https://account.trycorex.store/', '_blank', 'noopener,noreferrer');
@@ -374,6 +424,7 @@ export default function App() {
     showAddToDeviceModal ||
     showSyncModal ||
     showAuthModal ||
+    legalModalTab !== null ||
     showOutro ||
     isReplayingOutro;
 
@@ -460,6 +511,7 @@ export default function App() {
             isStandalone={isStandalone}
             isMaster={isMaster}
             onRestoreProgress={handleRestoreProgress}
+            onOpenLegal={handleOpenLegal}
           />
         )}
 
@@ -474,6 +526,7 @@ export default function App() {
             onFailedSubmission={handleFailedSubmission}
             onOpenHelp={() => setShowHelpModal(true)}
             onResetCase={handleResetCase}
+            onOpenLegal={handleOpenLegal}
             onSwitchToCase={(caseId) => {
               if (caseId === 'how_to_play') {
                 setCurrentView('how_to_play');
@@ -579,7 +632,26 @@ export default function App() {
         onAuthSuccess={handleAuthSuccess}
         onLogout={handleLogout}
         currentProgress={allProgress}
+        onOpenLegal={handleOpenLegal}
       />
+
+      {/* Legal Compliance Modal (Terms, Privacy, Cookies & Cache, Copyrights, Disclaimer) */}
+      <LegalModal
+        isOpen={legalModalTab !== null}
+        initialTab={legalModalTab || 'terms'}
+        onClose={() => setLegalModalTab(null)}
+        onConsentUpdated={() => setShowCookieBanner(false)}
+      />
+
+      {/* Non-blocking Cookie, Storage & Cache Notice */}
+      {showCookieBanner && !isAnyModalOrOverlayOpen && (
+        <CookieConsentBanner
+          isOpen={showCookieBanner}
+          onAcceptAll={handleAcceptAllCookies}
+          onEssentialOnly={handleEssentialOnlyCookies}
+          onOpenLegal={handleOpenLegal}
+        />
+      )}
 
       {/* Unobtrusive "Progress saved" indicator */}
       {showSavedIndicator && (

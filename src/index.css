@@ -20,105 +20,107 @@
 
   @keyframes heartbeatGlow {
     0%, 100% {
-      transform: scale(1);
-      box-shadow: 0 0 15px rgba(220, 38, 38, 0.5), 0 0 30px rgba(185, 28, 28, 0.3);
+      transform: scale3d(1, 1, 1);
+      opacity: 0.92;
     }
     50% {
-      transform: scale(1.03);
-      box-shadow: 0 0 30px rgba(239, 68, 68, 0.8), 0 0 60px rgba(220, 38, 38, 0.5);
+      transform: scale3d(1.03, 1.03, 1);
+      opacity: 1;
     }
   }
 
   @keyframes pulseGlowRed {
     0%, 100% {
-      transform: scale(1);
-      box-shadow: 0 0 15px rgba(220, 38, 38, 0.4), 0 0 30px rgba(185, 28, 28, 0.2);
+      transform: scale3d(1, 1, 1);
+      opacity: 0.94;
     }
     50% {
-      transform: scale(1.02);
-      box-shadow: 0 0 25px rgba(239, 68, 68, 0.7), 0 0 50px rgba(220, 38, 38, 0.4);
+      transform: scale3d(1.015, 1.015, 1);
+      opacity: 1;
     }
   }
 
   @keyframes pulseGlowGold {
     0%, 100% {
-      transform: scale(1);
-      box-shadow: 0 0 15px rgba(217, 119, 6, 0.4), 0 0 30px rgba(180, 83, 9, 0.2);
+      transform: scale3d(1, 1, 1);
+      opacity: 0.94;
     }
     50% {
-      transform: scale(1.02);
-      box-shadow: 0 0 25px rgba(245, 158, 11, 0.7), 0 0 50px rgba(217, 119, 6, 0.4);
+      transform: scale3d(1.015, 1.015, 1);
+      opacity: 1;
     }
   }
 
   @keyframes pulseGlowPurple {
     0%, 100% {
-      transform: scale(1);
-      box-shadow: 0 0 15px rgba(168, 85, 247, 0.45), 0 0 30px rgba(147, 51, 234, 0.25);
+      transform: scale3d(1, 1, 1);
+      opacity: 0.94;
     }
     50% {
-      transform: scale(1.02);
-      box-shadow: 0 0 25px rgba(168, 85, 247, 0.75), 0 0 50px rgba(147, 51, 234, 0.45);
+      transform: scale3d(1.015, 1.015, 1);
+      opacity: 1;
     }
   }
 
   @keyframes pulseGlowBlue {
     0%, 100% {
-      transform: scale(1);
-      box-shadow: 0 0 15px rgba(37, 99, 235, 0.4), 0 0 30px rgba(29, 78, 216, 0.2);
+      transform: scale3d(1, 1, 1);
+      opacity: 0.94;
     }
     50% {
-      transform: scale(1.02);
-      box-shadow: 0 0 25px rgba(59, 130, 246, 0.7), 0 0 50px rgba(37, 99, 235, 0.4);
+      transform: scale3d(1.015, 1.015, 1);
+      opacity: 1;
     }
   }
 
   @keyframes pumpGreen {
     0%, 100% {
-      transform: scale(1);
-      box-shadow: 0 0 16px rgba(74, 222, 128, 0.45), 0 0 32px rgba(34, 197, 94, 0.25);
+      transform: scale3d(1, 1, 1);
+      opacity: 0.92;
     }
     50% {
-      transform: scale(1.06);
-      box-shadow: 0 0 32px rgba(74, 222, 128, 0.9), 0 0 64px rgba(34, 197, 94, 0.55);
+      transform: scale3d(1.05, 1.05, 1);
+      opacity: 1;
     }
   }
 
-  /* Case 4 Top & Bottom Animated Laser Beams */
+  /* GPU-composited Laser Scanning Beams */
   @keyframes laserScanH {
     0% {
-      transform: translateX(-100%);
+      transform: translate3d(-100%, 0, 0);
     }
     100% {
-      transform: translateX(250%);
+      transform: translate3d(250%, 0, 0);
     }
   }
 
   @keyframes laserScanHReverse {
     0% {
-      transform: translateX(250%);
+      transform: translate3d(250%, 0, 0);
     }
     100% {
-      transform: translateX(-100%);
+      transform: translate3d(-100%, 0, 0);
     }
   }
 
-  /* Case 4 Breathing Border Aura Pulse */
+  /* GPU-friendly Breathing Border Aura Pulse */
   @keyframes borderAuraPulse {
     0%, 100% {
-      box-shadow: 0 0 18px rgba(220, 38, 38, 0.35), 0 0 35px rgba(185, 28, 28, 0.2);
+      opacity: 0.94;
     }
     50% {
-      box-shadow: 0 0 32px rgba(239, 68, 68, 0.7), 0 0 65px rgba(220, 38, 38, 0.45);
+      opacity: 1;
     }
   }
 
   .animate-laser-scan-h {
     animation: laserScanH 2.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    will-change: transform;
   }
 
   .animate-laser-scan-h-reverse {
     animation: laserScanHReverse 2.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    will-change: transform;
   }
 
   .animate-border-aura-pulse {
@@ -127,25 +129,28 @@
 
   .animate-pumping-green {
     animation: pumpGreen 1.4s ease-in-out infinite;
+    will-change: transform, opacity;
   }
 
   .animate-fade-in {
     animation: fadeIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    will-change: transform, opacity;
   }
 
   @keyframes modalScaleIn {
     0% {
       opacity: 0;
-      transform: scale(0.95) translateY(8px);
+      transform: scale3d(0.95, 0.95, 1) translate3d(0, 8px, 0);
     }
     100% {
       opacity: 1;
-      transform: scale(1) translateY(0);
+      transform: scale3d(1, 1, 1) translate3d(0, 0, 0);
     }
   }
 
   .animate-modal-in {
     animation: modalScaleIn 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    will-change: transform, opacity;
   }
 
   .animate-shake {
@@ -154,131 +159,142 @@
 
   .animate-heartbeat-glow {
     animation: heartbeatGlow 2s ease-in-out infinite;
+    will-change: transform, opacity;
   }
 
   .animate-pumping-red {
     animation: pulseGlowRed 2.4s ease-in-out infinite;
+    will-change: transform;
   }
 
   .animate-pumping-gold {
     animation: pulseGlowGold 2.4s ease-in-out infinite 0.8s;
+    will-change: transform;
   }
 
   .animate-pumping-purple {
     animation: pulseGlowPurple 2.4s ease-in-out infinite 0.8s;
+    will-change: transform;
   }
 
   .animate-pumping-blue {
     animation: pulseGlowBlue 2.4s ease-in-out infinite 1.6s;
+    will-change: transform;
   }
 
   @keyframes fastHeartbeat {
     0% {
-      transform: scale(1);
+      transform: scale3d(1, 1, 1);
     }
     14% {
-      transform: scale(1.3);
+      transform: scale3d(1.3, 1.3, 1);
     }
     28% {
-      transform: scale(1.08);
+      transform: scale3d(1.08, 1.08, 1);
     }
     42% {
-      transform: scale(1.36);
+      transform: scale3d(1.36, 1.36, 1);
     }
     70% {
-      transform: scale(1);
+      transform: scale3d(1, 1, 1);
     }
     100% {
-      transform: scale(1);
+      transform: scale3d(1, 1, 1);
     }
   }
 
   @keyframes heartbeatVignette {
     0%, 100% {
-      box-shadow: inset 0 0 50px rgba(220, 38, 38, 0.25);
+      opacity: 0.4;
     }
     40% {
-      box-shadow: inset 0 0 130px rgba(239, 68, 68, 0.85), 0 0 80px rgba(220, 38, 38, 0.6);
+      opacity: 1;
     }
   }
 
   @keyframes dramaticGlitchShake {
-    0%, 100% { transform: translate(0, 0) scale(1); }
-    10% { transform: translate(-8px, -4px) scale(1.03); }
-    20% { transform: translate(8px, 4px) scale(1.01); }
-    30% { transform: translate(-6px, 6px) scale(1.04); }
-    40% { transform: translate(6px, -4px) scale(0.98); }
-    50% { transform: translate(-4px, -2px) scale(1.02); }
-    60% { transform: translate(5px, 3px) scale(1.01); }
-    70% { transform: translate(-3px, 2px) scale(1); }
-    80% { transform: translate(3px, -2px) scale(1); }
-    90% { transform: translate(-1px, 1px) scale(1); }
+    0%, 100% { transform: translate3d(0, 0, 0) scale3d(1, 1, 1); }
+    10% { transform: translate3d(-8px, -4px, 0) scale3d(1.03, 1.03, 1); }
+    20% { transform: translate3d(8px, 4px, 0) scale3d(1.01, 1.01, 1); }
+    30% { transform: translate3d(-6px, 6px, 0) scale3d(1.04, 1.04, 1); }
+    40% { transform: translate3d(6px, -4px, 0) scale3d(0.98, 0.98, 1); }
+    50% { transform: translate3d(-4px, -2px, 0) scale3d(1.02, 1.02, 1); }
+    60% { transform: translate3d(5px, 3px, 0) scale3d(1.01, 1.01, 1); }
+    70% { transform: translate3d(-3px, 2px, 0) scale3d(1, 1, 1); }
+    80% { transform: translate3d(3px, -2px, 0) scale3d(1, 1, 1); }
+    90% { transform: translate3d(-1px, 1px, 0) scale3d(1, 1, 1); }
   }
 
   @keyframes pulseRings {
     0% {
-      transform: scale(0.8);
+      transform: scale3d(0.8, 0.8, 1);
       opacity: 0.9;
     }
     100% {
-      transform: scale(2.2);
+      transform: scale3d(2.2, 2.2, 1);
       opacity: 0;
     }
   }
 
   .animate-fast-heartbeat {
     animation: fastHeartbeat 0.45s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+    will-change: transform;
   }
 
   .animate-heartbeat-vignette {
     animation: heartbeatVignette 0.45s ease-in-out infinite;
+    will-change: opacity;
   }
 
   .animate-dramatic-shake {
     animation: dramaticGlitchShake 0.5s ease-in-out forwards;
+    will-change: transform;
   }
 
   .animate-pulse-ring {
     animation: pulseRings 0.9s ease-out infinite;
+    will-change: transform, opacity;
   }
 
   @keyframes fill3Seconds {
     0% {
-      width: 0%;
+      transform: scaleX(0);
     }
     100% {
-      width: 100%;
+      transform: scaleX(1);
     }
   }
 
   .animate-fill-3s {
+    transform-origin: left center;
     animation: fill3Seconds 3s linear forwards;
+    will-change: transform;
   }
 
   /* BEGIN Button Magnetic Pulling Idle Animation */
   @keyframes beginButtonPull {
     0%, 100% {
-      transform: scale(1);
-      box-shadow: 0 0 20px rgba(220, 38, 38, 0.45), 0 0 45px rgba(185, 28, 28, 0.3), inset 0 0 12px rgba(255, 255, 255, 0.15);
+      transform: scale3d(1, 1, 1);
+      opacity: 0.94;
     }
     50% {
-      transform: scale(1.04);
-      box-shadow: 0 0 35px rgba(239, 68, 68, 0.85), 0 0 75px rgba(220, 38, 38, 0.55), inset 0 0 24px rgba(255, 255, 255, 0.3);
+      transform: scale3d(1.04, 1.04, 1);
+      opacity: 1;
     }
   }
 
   /* Continuous pulling ripple ring effect for idle */
   @keyframes pullRingIdle {
     0% {
-      transform: scale(0.96);
+      transform: scale3d(0.96, 0.96, 1);
       opacity: 0.65;
     }
     50% {
-      transform: scale(1.22);
+      transform: scale3d(1.22, 1.22, 1);
       opacity: 0.28;
     }
     100% {
-      transform: scale(1.42);
+      transform: scale3d(1.42, 1.42, 1);
       opacity: 0;
     }
   }
@@ -286,110 +302,100 @@
   /* Intense Click Compression ("Pulling In") and Blast Out */
   @keyframes intenseBeginRecoil {
     0% {
-      transform: scale(1);
-      filter: brightness(1);
+      transform: scale3d(1, 1, 1);
+      opacity: 1;
     }
     22% {
-      /* Deep inward pull/compression like a loaded tension spring */
-      transform: scale(0.84);
-      filter: brightness(1.7) contrast(1.25);
+      transform: scale3d(0.84, 0.84, 1);
+      opacity: 0.95;
     }
     48% {
-      /* Explosive unseal blast */
-      transform: scale(1.14);
-      filter: brightness(1.45);
+      transform: scale3d(1.14, 1.14, 1);
+      opacity: 1;
     }
     75% {
-      transform: scale(0.97);
-      filter: brightness(1.1);
+      transform: scale3d(0.97, 0.97, 1);
+      opacity: 1;
     }
     100% {
-      transform: scale(1);
-      filter: brightness(1);
+      transform: scale3d(1, 1, 1);
+      opacity: 1;
     }
   }
 
   /* Concentric Shockwave blast ring 1 */
   @keyframes beginShockwave1 {
     0% {
-      transform: scale(0.85);
+      transform: scale3d(0.85, 0.85, 1);
       opacity: 1;
-      border-width: 4px;
     }
     100% {
-      transform: scale(3);
+      transform: scale3d(3, 3, 1);
       opacity: 0;
-      border-width: 1px;
     }
   }
 
   /* Concentric Shockwave blast ring 2 */
   @keyframes beginShockwave2 {
     0% {
-      transform: scale(0.95);
+      transform: scale3d(0.95, 0.95, 1);
       opacity: 0.9;
-      border-width: 3px;
     }
     100% {
-      transform: scale(4.2);
+      transform: scale3d(4.2, 4.2, 1);
       opacity: 0;
-      border-width: 1px;
     }
   }
 
   /* Countdown Pulse & Pop Animation for 3..2..1..START! */
   @keyframes countdownPop {
     0% {
-      transform: scale(1.6);
+      transform: scale3d(1.55, 1.55, 1);
       opacity: 0;
-      filter: blur(4px) brightness(2);
     }
     30% {
-      transform: scale(0.92);
+      transform: scale3d(0.92, 0.92, 1);
       opacity: 1;
-      filter: blur(0px) brightness(1.3);
     }
     60% {
-      transform: scale(1.05);
+      transform: scale3d(1.05, 1.05, 1);
       opacity: 1;
-      filter: brightness(1.1);
     }
     100% {
-      transform: scale(1);
+      transform: scale3d(1, 1, 1);
       opacity: 1;
-      filter: brightness(1);
     }
   }
 
   @keyframes countdownPulseRing {
     0% {
-      transform: scale(0.9);
+      transform: scale3d(0.9, 0.9, 1);
       opacity: 0.9;
-      border-width: 4px;
     }
     100% {
-      transform: scale(2.2);
+      transform: scale3d(2.2, 2.2, 1);
       opacity: 0;
-      border-width: 1px;
     }
   }
 
   .animate-countdown-pop {
     animation: countdownPop 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    will-change: transform, opacity;
   }
 
   .animate-countdown-ring {
     animation: countdownPulseRing 0.75s cubic-bezier(0.1, 0.9, 0.2, 1) forwards;
+    will-change: transform, opacity;
   }
 
   /* Screen/Container Shudder on Click */
   @keyframes beginImpactShudder {
-    0%, 100% { transform: translate(0, 0); }
-    12% { transform: translate(-6px, -3px) rotate(-0.5deg); }
-    25% { transform: translate(6px, 3px) rotate(0.5deg); }
-    40% { transform: translate(-4px, 2px); }
-    60% { transform: translate(4px, -2px); }
-    80% { transform: translate(-2px, 1px); }
+    0%, 100% { transform: translate3d(0, 0, 0); }
+    12% { transform: translate3d(-6px, -3px, 0) rotate(-0.5deg); }
+    25% { transform: translate3d(6px, 3px, 0) rotate(0.5deg); }
+    40% { transform: translate3d(-4px, 2px, 0); }
+    60% { transform: translate3d(4px, -2px, 0); }
+    80% { transform: translate3d(-2px, 1px, 0); }
   }
 
   /* Radiant Flash Strobe */
@@ -401,30 +407,45 @@
 
   .animate-begin-pull {
     animation: beginButtonPull 1.8s ease-in-out infinite;
+    box-shadow: 0 0 28px rgba(220, 38, 38, 0.65), 0 0 55px rgba(185, 28, 28, 0.4), inset 0 0 16px rgba(255, 255, 255, 0.2);
+    will-change: transform, opacity;
   }
 
   .animate-pull-ring-idle {
     animation: pullRingIdle 2.2s cubic-bezier(0.25, 1, 0.5, 1) infinite;
+    will-change: transform, opacity;
   }
 
   .animate-begin-recoil {
     animation: intenseBeginRecoil 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    will-change: transform, opacity;
   }
 
   .animate-begin-shockwave-1 {
     animation: beginShockwave1 0.7s cubic-bezier(0.1, 0.9, 0.2, 1) forwards;
+    will-change: transform, opacity;
   }
 
   .animate-begin-shockwave-2 {
     animation: beginShockwave2 0.75s 0.08s cubic-bezier(0.1, 0.9, 0.2, 1) forwards;
+    will-change: transform, opacity;
   }
 
   .animate-impact-shudder {
     animation: beginImpactShudder 0.55s ease-out forwards;
+    will-change: transform;
   }
 
   .animate-begin-flash {
     animation: beginFlashGlow 0.65s ease-out forwards;
+    will-change: opacity;
+  }
+
+  /* Perf helpers for 60fps card grids and long lists */
+  .perf-card-offscreen {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 380px;
+    contain: layout style paint;
   }
 
   /* Mobile Touch Responsiveness */

@@ -22,7 +22,7 @@ interface NavbarProps {
   isMaster?: boolean;
 }
 
-export const Navbar: React.FC<NavbarProps> = ({
+export const Navbar: React.FC<NavbarProps> = React.memo(({
   currentView,
   selectedCase,
   caseProgress,
@@ -412,4 +412,5 @@ export const Navbar: React.FC<NavbarProps> = ({
       </div>
     </header>
   );
-};
+});
+Navbar.displayName = 'Navbar';

@@ -196,5 +196,6 @@ export const CASE_4_DATA: CaseData = {
   },
   solutionBrief:
     'Gerald wedged a custom-ground brass tooth into the deadbeat escapement at 11:59 PM to induce an escapement jump, causing the 13th chime and sabotaging Archibald Blackwood.',
-  imageUrl: case4Image
+  imageUrl: case4Image,
+  releasedAt: '2026-11-28T00:00:00.000Z'
 };

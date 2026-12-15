@@ -13,7 +13,7 @@ export interface SessionData {
 }
 
 const VALID_VIEWS: ViewMode[] = ['how_to_play', 'case_detail'];
-const VALID_CASE_IDS = ['case-1', 'case-2', 'case-3', 'case-4', 'case-5', 'case-006', 'case-6', 'case-007', 'case-7'];
+const VALID_CASE_IDS = ['case-1', 'case-2', 'case-3', 'case-4', 'case-5', 'case-006', 'case-6', 'case-007', 'case-7', 'case-008', 'case-8', 'case-009', 'case-9'];
 
 export function loadSession(): SessionData | null {
   try {
@@ -175,6 +175,14 @@ export function loadAllProgress(): Record<string, CaseProgress> {
             typeof rawItem.elapsedSeconds === 'number' && !isNaN(rawItem.elapsedSeconds) && isFinite(rawItem.elapsedSeconds)
               ? Math.max(0, rawItem.elapsedSeconds)
               : 0,
+          firstSeenAt:
+            typeof rawItem.firstSeenAt === 'number' && isFinite(rawItem.firstSeenAt) && rawItem.firstSeenAt > 0
+              ? rawItem.firstSeenAt
+              : null,
+          agedToRedAt:
+            typeof rawItem.agedToRedAt === 'number' && isFinite(rawItem.agedToRedAt) && rawItem.agedToRedAt > 0
+              ? rawItem.agedToRedAt
+              : null,
         };
       } catch (caseErr) {
         console.warn(`Corrupt data for case "${key}". Resetting only this case:`, caseErr);
@@ -221,7 +229,43 @@ function getMeaningfulSignature(data: Record<string, CaseProgress>): string {
 
 let saveTimeout: ReturnType<typeof setTimeout> | null = null;
 let pendingSaveData: Record<string, CaseProgress> | null = null;
+let pendingSaveIsMeaningful = false;
+let pendingSaveSignature = '';
+let pendingTimeoutDelay = 0;
 let lastMeaningfulSignature = '';
+
+function flushPendingSave(): void {
+  if (!pendingSaveData) return;
+  const dataToSave = pendingSaveData;
+  const isMeaningful = pendingSaveIsMeaningful;
+  const sig = pendingSaveSignature;
+
+  saveTimeout = null;
+  pendingTimeoutDelay = 0;
+  pendingSaveIsMeaningful = false;
+
+  try {
+    const payload = {
+      version: STORAGE_VERSION,
+      cases: dataToSave,
+    };
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+    if (isMeaningful) {
+      if (sig) {
+        lastMeaningfulSignature = sig;
+      }
+      notifySaveListeners();
+      // Only broadcast over network/channel when there is a meaningful state change (not clock ticks)
+      broadcastProgressUpdate(dataToSave);
+    }
+    // Dual-layer persistence: mirror to IndexedDB
+    mirrorProgressToIndexedDB(dataToSave).catch(() => {});
+  } catch (e) {
+    console.warn('Failed to save progress to localStorage (quota or private mode):', e);
+    // Still attempt to save to IndexedDB even if localStorage failed (e.g. quota limit exceeded)
+    mirrorProgressToIndexedDB(dataToSave).catch(() => {});
+  }
+}
 
 export function saveAllProgress(data: Record<string, CaseProgress>, immediate = false): void {
   pendingSaveData = data;
@@ -229,40 +273,31 @@ export function saveAllProgress(data: Record<string, CaseProgress>, immediate = 
   const currentSig = getMeaningfulSignature(data);
   const isMeaningfulChange = immediate || (currentSig !== '' && currentSig !== lastMeaningfulSignature);
 
-  const performSave = () => {
-    if (!pendingSaveData) return;
-    try {
-      const payload = {
-        version: STORAGE_VERSION,
-        cases: pendingSaveData,
-      };
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
-      if (isMeaningfulChange) {
-        lastMeaningfulSignature = currentSig;
-        notifySaveListeners();
-        // Only broadcast over network/channel when there is a meaningful state change (not clock ticks)
-        broadcastProgressUpdate(pendingSaveData);
-      }
-      // Dual-layer persistence: mirror to IndexedDB
-      mirrorProgressToIndexedDB(pendingSaveData).catch(() => {});
-    } catch (e) {
-      console.warn('Failed to save progress to localStorage (quota or private mode):', e);
-      // Still attempt to save to IndexedDB even if localStorage failed (e.g. quota limit exceeded)
-      mirrorProgressToIndexedDB(pendingSaveData).catch(() => {});
-    }
-    saveTimeout = null;
-  };
+  if (isMeaningfulChange) {
+    pendingSaveIsMeaningful = true;
+    pendingSaveSignature = currentSig;
+  }
 
   if (immediate) {
     if (saveTimeout) {
       clearTimeout(saveTimeout);
       saveTimeout = null;
+      pendingTimeoutDelay = 0;
     }
-    performSave();
-  } else {
-    if (!saveTimeout) {
-      saveTimeout = setTimeout(performSave, 500);
-    }
+    flushPendingSave();
+    return;
+  }
+
+  const targetDelay = isMeaningfulChange ? 500 : 5000;
+  if (saveTimeout && pendingTimeoutDelay > targetDelay) {
+    clearTimeout(saveTimeout);
+    saveTimeout = null;
+    pendingTimeoutDelay = 0;
+  }
+
+  if (!saveTimeout) {
+    pendingTimeoutDelay = targetDelay;
+    saveTimeout = setTimeout(flushPendingSave, targetDelay);
   }
 }
 
@@ -339,6 +374,14 @@ export function mergeCaseProgress(
     const solvedAt = loc.solvedAt || rem.solvedAt || null;
     const solveTimeSeconds = loc.solveTimeSeconds ?? rem.solveTimeSeconds ?? null;
     const lastActiveAt = Math.max(loc.lastActiveAt || 0, rem.lastActiveAt || 0) || null;
+    const firstSeenCandidates = [loc.firstSeenAt, rem.firstSeenAt].filter(
+      (v): v is number => typeof v === 'number' && isFinite(v) && v > 0
+    );
+    const firstSeenAt = firstSeenCandidates.length > 0 ? Math.min(...firstSeenCandidates) : null;
+    const agedCandidates = [loc.agedToRedAt, rem.agedToRedAt].filter(
+      (v): v is number => typeof v === 'number' && isFinite(v) && v > 0
+    );
+    const agedToRedAt = agedCandidates.length > 0 ? Math.min(...agedCandidates) : null;
 
     merged[key] = {
       ...loc,
@@ -350,8 +393,11 @@ export function mergeCaseProgress(
       notes,
       elapsedSeconds,
       solvedAt,
+      solvedDateFormatted: loc.solvedDateFormatted || rem.solvedDateFormatted,
       solveTimeSeconds,
       lastActiveAt,
+      firstSeenAt,
+      agedToRedAt,
     };
   }
 
@@ -525,6 +571,14 @@ function sanitizeParsedCases(migrated: Record<string, unknown>): Record<string, 
         typeof rawItem.elapsedSeconds === 'number' && !isNaN(rawItem.elapsedSeconds) && isFinite(rawItem.elapsedSeconds)
           ? Math.max(0, rawItem.elapsedSeconds)
           : 0,
+      firstSeenAt:
+        typeof rawItem.firstSeenAt === 'number' && isFinite(rawItem.firstSeenAt) && rawItem.firstSeenAt > 0
+          ? rawItem.firstSeenAt
+          : null,
+      agedToRedAt:
+        typeof rawItem.agedToRedAt === 'number' && isFinite(rawItem.agedToRedAt) && rawItem.agedToRedAt > 0
+          ? rawItem.agedToRedAt
+          : null,
     };
   }
 

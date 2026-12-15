@@ -26,6 +26,7 @@ import {
   clearUserSession,
   UserSession,
 } from '../utils/playerAuth';
+import { LegalTab } from './LegalModal';
 
 type AuthMode = 'login' | 'register' | 'forgot_password';
 
@@ -36,6 +37,7 @@ interface AuthModalProps {
   onAuthSuccess: (session: UserSession, cloudProgress?: any) => void;
   onLogout: () => void;
   currentProgress?: any;
+  onOpenLegal?: (tab: LegalTab) => void;
 }
 
 export const AuthModal: React.FC<AuthModalProps> = ({
@@ -45,6 +47,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   onAuthSuccess,
   onLogout,
   currentProgress,
+  onOpenLegal,
 }) => {
   const [mode, setMode] = useState<AuthMode>('register'); // Defaults to register so new visitors land right on registration
 
@@ -697,8 +700,37 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               </form>
             )}
 
-            {/* Non-dismissible lock footnote */}
-            <div className="pt-4 mt-2 border-t border-neutral-800/80 text-center">
+            {/* Non-dismissible lock & legal agreement footnote */}
+            <div className="pt-4 mt-2 border-t border-neutral-800/80 text-center space-y-2">
+              {onOpenLegal && (
+                <p className="text-[10px] font-mono text-neutral-400 leading-relaxed">
+                  By signing in or creating a badge, you agree to our{' '}
+                  <button
+                    type="button"
+                    onClick={() => onOpenLegal('terms')}
+                    className="text-neutral-200 hover:text-white underline cursor-pointer"
+                  >
+                    Terms of Service
+                  </button>
+                  ,{' '}
+                  <button
+                    type="button"
+                    onClick={() => onOpenLegal('privacy')}
+                    className="text-neutral-200 hover:text-white underline cursor-pointer"
+                  >
+                    Privacy Policy
+                  </button>
+                  , and{' '}
+                  <button
+                    type="button"
+                    onClick={() => onOpenLegal('cookies')}
+                    className="text-neutral-200 hover:text-white underline cursor-pointer"
+                  >
+                    Cookie &amp; Cache Policy
+                  </button>
+                  .
+                </p>
+              )}
               <div className="flex items-center justify-center gap-1.5 text-[10px] font-mono text-neutral-500 uppercase tracking-widest">
                 <Lock className="w-3 h-3 text-red-500/80" />
                 <span>Authentication Required to Unlock Dossier</span>
