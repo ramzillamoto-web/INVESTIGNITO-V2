@@ -8,6 +8,7 @@ import { CASE_6_DATA } from './case6Data';
 import { CASE_7_DATA } from './case7Data';
 import { CASE_8_DATA } from './case8Data';
 import { CASE_9_DATA } from './case9Data';
+import { CASE_10_DATA } from './case10Data';
 
 export const CASES_DATA: CaseData[] = [
   CASE_1_DATA,
@@ -19,7 +20,8 @@ export const CASES_DATA: CaseData[] = [
   CASE_7_DATA,
   CASE_8_DATA,
   CASE_9_DATA,
+  CASE_10_DATA,
 ];
 
-export { CASE_1_DATA, CASE_2_DATA, CASE_3_DATA, CASE_4_DATA, CASE_5_DATA, CASE_6_DATA, CASE_7_DATA, CASE_8_DATA, CASE_9_DATA };
+export { CASE_1_DATA, CASE_2_DATA, CASE_3_DATA, CASE_4_DATA, CASE_5_DATA, CASE_6_DATA, CASE_7_DATA, CASE_8_DATA, CASE_9_DATA, CASE_10_DATA };
 
