@@ -63,6 +63,7 @@ export const CongratulationsModal: React.FC<CongratulationsModalProps> = ({
   const isCase8 = caseItem.id === 'case-008' || caseItem.id === 'case-8';
   const isCase9 = caseItem.id === 'case-009' || caseItem.id === 'case-9';
   const isCase10 = caseItem.id === 'case-010' || caseItem.id === 'case-10';
+  const isCase11 = caseItem.id === 'case-011' || caseItem.id === 'case-11';
   const hasOutro = Boolean(CASE_OUTROS[caseItem.id]);
 
   return (
@@ -80,8 +81,10 @@ export const CongratulationsModal: React.FC<CongratulationsModalProps> = ({
             <Trophy className="w-8 h-8 animate-bounce" />
           </div>
           <span className="text-xs font-mono font-black uppercase tracking-widest text-emerald-400 block mb-1">
-            {isCase10
+            {isCase11
               ? 'LEGENDARY INVESTIGATION SOLVED • ALL CASES COMPLETE'
+              : isCase10
+              ? 'LEGENDARY INVESTIGATION SOLVED'
               : isCase9
               ? 'LEGENDARY INVESTIGATION SOLVED'
               : isCase8
@@ -336,6 +339,36 @@ export const CongratulationsModal: React.FC<CongratulationsModalProps> = ({
                 className="w-full sm:w-auto px-4 py-2 rounded-lg bg-gradient-to-r from-pink-600 to-fuchsia-600 hover:from-pink-500 hover:to-fuchsia-500 text-white font-mono font-black text-xs uppercase tracking-wider transition-all shadow-md flex items-center justify-center gap-1.5 cursor-pointer shrink-0"
               >
                 <span>Launch Case 10</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </button>
+            )}
+          </div>
+        )}
+
+        {/* Case 11 Unlock Banner for Case 10 completion */}
+        {isCase10 && (
+          <div className="bg-gradient-to-r from-cyan-950/90 via-neutral-950 to-neutral-950 border-2 border-cyan-500/80 p-4 rounded-xl mb-6 shadow-xl flex flex-col sm:flex-row items-center justify-between gap-3 shadow-[0_0_25px_rgba(6,182,212,0.35)]">
+            <div className="flex items-center gap-3 text-left">
+              <div className="w-10 h-10 rounded-lg bg-cyan-500/20 border border-cyan-500 flex items-center justify-center text-cyan-400 shrink-0 shadow-lg">
+                <Unlock className="w-5 h-5 animate-pulse" />
+              </div>
+              <div>
+                <span className="text-[10px] font-mono font-black uppercase tracking-widest text-cyan-400 block">
+                  LEGENDARY CASE UNLOCKED: CASE 11
+                </span>
+                <h4 className="text-xs sm:text-sm font-black text-white uppercase tracking-tight">
+                  Case 11: The Last Night on the Black Crow Express
+                </h4>
+              </div>
+            </div>
+            {onGoToNextCase && (
+              <button
+                id="modal-launch-case-11-btn"
+                type="button"
+                onClick={() => onGoToNextCase('case-011')}
+                className="w-full sm:w-auto px-4 py-2 rounded-lg bg-gradient-to-r from-cyan-600 to-sky-600 hover:from-cyan-500 hover:to-sky-500 text-white font-mono font-black text-xs uppercase tracking-wider transition-all shadow-md flex items-center justify-center gap-1.5 cursor-pointer shrink-0"
+              >
+                <span>Launch Case 11</span>
                 <ArrowRight className="w-3.5 h-3.5" />
               </button>
             )}

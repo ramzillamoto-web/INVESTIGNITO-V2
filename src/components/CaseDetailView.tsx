@@ -295,13 +295,15 @@ export const CaseDetailView: React.FC<CaseDetailViewProps> = ({
   const [showDetails, setShowDetails] = useState<boolean>(false);
   const [highlightedClueRule, setHighlightedClueRule] = useState<number | null>(null);
 
-  const isCase9 = caseItem.id === 'case-009' || caseItem.id === 'case-9';
+  const isCase11 = caseItem.id === 'case-011' || caseItem.id === 'case-11';
   const isCase10 = caseItem.id === 'case-010' || caseItem.id === 'case-10';
+  const isCase9 = caseItem.id === 'case-009' || caseItem.id === 'case-9';
   const isCase8 = caseItem.id === 'case-008' || caseItem.id === 'case-8';
   const isCase7 = caseItem.id === 'case-007' || caseItem.id === 'case-7';
   const isCase6 = caseItem.id === 'case-006' || caseItem.id === 'case-6';
   const isCase5 = caseItem.id === 'case-5';
   const isAgedToRed = isCaseAgedToRed(caseItem, progress);
+  const useCase11Theme = isCase11 && !isAgedToRed;
   const useCase10Theme = isCase10 && !isAgedToRed;
   const useCase9Theme = isCase9 && !isAgedToRed;
   const useCase8Theme = isCase8 && !isAgedToRed;
@@ -391,6 +393,8 @@ export const CaseDetailView: React.FC<CaseDetailViewProps> = ({
         'case-009',
         'case-10',
         'case-010',
+        'case-11',
+        'case-011',
       ].includes(caseItem.id),
     [caseItem.id]
   );
@@ -409,6 +413,8 @@ export const CaseDetailView: React.FC<CaseDetailViewProps> = ({
         'case-009',
         'case-10',
         'case-010',
+        'case-11',
+        'case-011',
       ].includes(caseItem.id),
     [caseItem.id]
   );
@@ -810,6 +816,7 @@ export const CaseDetailView: React.FC<CaseDetailViewProps> = ({
 
   // If case is locked, show restricted clearance screen (unconditionally rendered after all hooks)
   if (isLocked) {
+    const isCase11Target = caseItem.id === 'case-011' || caseItem.id === 'case-11';
     const isCase10Target = caseItem.id === 'case-010' || caseItem.id === 'case-10';
     const isCase9Target = caseItem.id === 'case-009' || caseItem.id === 'case-9';
     const isCase8Target = caseItem.id === 'case-008' || caseItem.id === 'case-8';
@@ -817,7 +824,9 @@ export const CaseDetailView: React.FC<CaseDetailViewProps> = ({
     const isCase6Target = caseItem.id === 'case-006' || caseItem.id === 'case-6';
     const isCase5Target = caseItem.id === 'case-5';
     const isCase4Target = caseItem.id === 'case-4';
-    const reqCaseTitle = isCase10Target
+    const reqCaseTitle = isCase11Target
+      ? 'Case 10: The Final Act of the Meridian Circus'
+      : isCase10Target
       ? 'Case 9: The Lighthouse at Gannet Point'
       : isCase9Target
       ? 'Case 8: Curtain Call at the Hollowmere Opera'
@@ -835,12 +844,14 @@ export const CaseDetailView: React.FC<CaseDetailViewProps> = ({
 
     return (
       <div className="max-w-3xl mx-auto px-4 py-16 text-center space-y-6 animate-fade-in bg-[#0a0a0a] min-h-[70vh] flex flex-col items-center justify-center">
-        <div className={`w-20 h-20 rounded-2xl ${isCase10Target ? 'bg-pink-950/80 border-2 border-pink-500 text-pink-400' : isCase9Target ? 'bg-orange-950/80 border-2 border-orange-500 text-orange-400' : isCase8Target ? 'bg-emerald-950/80 border-2 border-emerald-500 text-emerald-400' : isCase7Target ? 'bg-purple-950/80 border-2 border-purple-500 text-purple-400' : 'bg-amber-950/80 border-2 border-amber-600 text-amber-400'} flex items-center justify-center shadow-2xl mx-auto`}>
+        <div className={`w-20 h-20 rounded-2xl ${isCase11Target ? 'bg-cyan-950/80 border-2 border-cyan-500 text-cyan-400' : isCase10Target ? 'bg-pink-950/80 border-2 border-pink-500 text-pink-400' : isCase9Target ? 'bg-orange-950/80 border-2 border-orange-500 text-orange-400' : isCase8Target ? 'bg-emerald-950/80 border-2 border-emerald-500 text-emerald-400' : isCase7Target ? 'bg-purple-950/80 border-2 border-purple-500 text-purple-400' : 'bg-amber-950/80 border-2 border-amber-600 text-amber-400'} flex items-center justify-center shadow-2xl mx-auto`}>
           <Lock className="w-10 h-10" />
         </div>
         <div className="space-y-3">
-          <span className={`px-3.5 py-1 rounded ${isCase10Target ? 'bg-pink-950/90 border border-pink-700 text-pink-300' : isCase9Target ? 'bg-orange-950/90 border border-orange-700 text-orange-300' : isCase8Target ? 'bg-emerald-950/90 border border-emerald-700 text-emerald-300' : isCase7Target ? 'bg-purple-950/90 border border-purple-700 text-purple-300' : 'bg-amber-950/90 border border-amber-700 text-amber-300'} font-mono text-xs font-black uppercase tracking-widest inline-block`}>
-            {isCase10Target
+          <span className={`px-3.5 py-1 rounded ${isCase11Target ? 'bg-cyan-950/90 border border-cyan-700 text-cyan-300' : isCase10Target ? 'bg-pink-950/90 border border-pink-700 text-pink-300' : isCase9Target ? 'bg-orange-950/90 border border-orange-700 text-orange-300' : isCase8Target ? 'bg-emerald-950/90 border border-emerald-700 text-emerald-300' : isCase7Target ? 'bg-purple-950/90 border border-purple-700 text-purple-300' : 'bg-amber-950/90 border border-amber-700 text-amber-300'} font-mono text-xs font-black uppercase tracking-widest inline-block`}>
+            {isCase11Target
+              ? 'RESTRICTED ACCESS • SOLVE CASE 10 FIRST'
+              : isCase10Target
               ? 'RESTRICTED ACCESS • SOLVE CASE 9 FIRST'
               : isCase9Target
               ? 'RESTRICTED ACCESS • SOLVE CASE 8 FIRST'
@@ -857,7 +868,9 @@ export const CaseDetailView: React.FC<CaseDetailViewProps> = ({
               : 'RESTRICTED ACCESS • LEVEL 3 CLEARANCE REQUIRED'}
           </span>
           <h1 className="text-3xl sm:text-4xl font-black font-display uppercase tracking-tight text-white">
-            {isCase10Target
+            {isCase11Target
+              ? 'Solve Case 10 first'
+              : isCase10Target
               ? 'Solve Case 9 first'
               : isCase9Target
               ? 'Solve Case 8 first'
@@ -880,10 +893,10 @@ export const CaseDetailView: React.FC<CaseDetailViewProps> = ({
         <div className="pt-4 flex flex-col sm:flex-row items-center justify-center gap-3 w-full max-w-md">
           {onSwitchToCase && (
             <button
-              onClick={() => onSwitchToCase(isCase10Target ? 'case-009' : isCase9Target ? 'case-008' : isCase8Target ? 'case-007' : isCase7Target ? 'case-006' : isCase6Target ? 'case-5' : isCase5Target ? 'case-4' : isCase4Target ? 'case-3' : 'case-2')}
+              onClick={() => onSwitchToCase(isCase11Target ? 'case-010' : isCase10Target ? 'case-009' : isCase9Target ? 'case-008' : isCase8Target ? 'case-007' : isCase7Target ? 'case-006' : isCase6Target ? 'case-5' : isCase5Target ? 'case-4' : isCase4Target ? 'case-3' : 'case-2')}
               className="w-full py-3.5 px-6 rounded-xl bg-red-600 hover:bg-red-500 text-white font-mono font-black text-sm uppercase tracking-wider transition-all shadow-lg flex items-center justify-center gap-2 cursor-pointer shadow-red-950/50"
             >
-              <span>{isCase10Target ? 'Play Case 9' : isCase9Target ? 'Play Case 8' : isCase8Target ? 'Play Case 7' : isCase7Target ? 'Play Case 6' : isCase6Target ? 'Play Case 5' : isCase5Target ? 'Play Case 4' : isCase4Target ? 'Play Case 3' : 'Investigate Case 2'}</span>
+              <span>{isCase11Target ? 'Play Case 10' : isCase10Target ? 'Play Case 9' : isCase9Target ? 'Play Case 8' : isCase8Target ? 'Play Case 7' : isCase7Target ? 'Play Case 6' : isCase6Target ? 'Play Case 5' : isCase5Target ? 'Play Case 4' : isCase4Target ? 'Play Case 3' : 'Investigate Case 2'}</span>
               <ArrowRight className="w-4 h-4" />
             </button>
           )}
@@ -1300,10 +1313,10 @@ export const CaseDetailView: React.FC<CaseDetailViewProps> = ({
                     </div>
 
                     {/* Forensic corner brackets */}
-                    <div className={`absolute top-1 left-1 w-2 h-2 sm:w-2.5 sm:h-2.5 border-t-2 border-l-2 ${useCase10Theme ? 'border-pink-400' : useCase9Theme ? 'border-orange-400' : useCase8Theme ? 'border-emerald-400' : useCase7Theme ? 'border-purple-400' : 'border-red-500'} z-20 pointer-events-none`} />
-                    <div className={`absolute top-1 right-1 w-2 h-2 sm:w-2.5 sm:h-2.5 border-t-2 border-r-2 ${useCase10Theme ? 'border-pink-400' : useCase9Theme ? 'border-orange-400' : useCase8Theme ? 'border-emerald-400' : useCase7Theme ? 'border-purple-400' : 'border-red-500'} z-20 pointer-events-none`} />
-                    <div className={`absolute bottom-1 left-1 w-2 h-2 sm:w-2.5 sm:h-2.5 border-b-2 border-l-2 ${useCase10Theme ? 'border-pink-400' : useCase9Theme ? 'border-orange-400' : useCase8Theme ? 'border-emerald-400' : useCase7Theme ? 'border-purple-400' : 'border-red-500'} z-20 pointer-events-none`} />
-                    <div className={`absolute bottom-1 right-1 w-2 h-2 sm:w-2.5 sm:h-2.5 border-b-2 border-r-2 ${useCase10Theme ? 'border-pink-400' : useCase9Theme ? 'border-orange-400' : useCase8Theme ? 'border-emerald-400' : useCase7Theme ? 'border-purple-400' : 'border-red-500'} z-20 pointer-events-none`} />
+                    <div className={`absolute top-1 left-1 w-2 h-2 sm:w-2.5 sm:h-2.5 border-t-2 border-l-2 ${useCase11Theme ? 'border-cyan-400' : useCase10Theme ? 'border-pink-400' : useCase9Theme ? 'border-orange-400' : useCase8Theme ? 'border-emerald-400' : useCase7Theme ? 'border-purple-400' : 'border-red-500'} z-20 pointer-events-none`} />
+                    <div className={`absolute top-1 right-1 w-2 h-2 sm:w-2.5 sm:h-2.5 border-t-2 border-r-2 ${useCase11Theme ? 'border-cyan-400' : useCase10Theme ? 'border-pink-400' : useCase9Theme ? 'border-orange-400' : useCase8Theme ? 'border-emerald-400' : useCase7Theme ? 'border-purple-400' : 'border-red-500'} z-20 pointer-events-none`} />
+                    <div className={`absolute bottom-1 left-1 w-2 h-2 sm:w-2.5 sm:h-2.5 border-b-2 border-l-2 ${useCase11Theme ? 'border-cyan-400' : useCase10Theme ? 'border-pink-400' : useCase9Theme ? 'border-orange-400' : useCase8Theme ? 'border-emerald-400' : useCase7Theme ? 'border-purple-400' : 'border-red-500'} z-20 pointer-events-none`} />
+                    <div className={`absolute bottom-1 right-1 w-2 h-2 sm:w-2.5 sm:h-2.5 border-b-2 border-r-2 ${useCase11Theme ? 'border-cyan-400' : useCase10Theme ? 'border-pink-400' : useCase9Theme ? 'border-orange-400' : useCase8Theme ? 'border-emerald-400' : useCase7Theme ? 'border-purple-400' : 'border-red-500'} z-20 pointer-events-none`} />
 
                     {/* Square Image View */}
                     <div className="relative w-full h-full rounded-lg overflow-hidden bg-black flex items-center justify-center">
@@ -1316,6 +1329,8 @@ export const CaseDetailView: React.FC<CaseDetailViewProps> = ({
                             ? '/images/case-3-scene.jpg'
                             : caseItem.id === 'case-4'
                             ? '/images/case-4-scene.jpg'
+                            : (caseItem.id === 'case-011' || caseItem.id === 'case-11')
+                            ? '/assets/aistudio/cover_case_11_6524f526.webp'
                             : (caseItem.id === 'case-010' || caseItem.id === 'case-10')
                             ? '/assets/aistudio/case10cover_763dfb1a.webp'
                             : (caseItem.id === 'case-009' || caseItem.id === 'case-9')
@@ -1401,7 +1416,7 @@ export const CaseDetailView: React.FC<CaseDetailViewProps> = ({
                   Sequential Clue Engine
                 </span>
                 <span className="text-[9px] sm:text-[10px] font-mono font-bold text-red-200/80 block mt-0.5 truncate">
-                  {caseItem.clues.length} Sequential Deductions • {caseItem.suspects.length} {caseItem.id === 'case-3' ? 'Passengers' : 'Suspects'}
+                  {caseItem.clues.length} Sequential Deductions • {caseItem.suspects.length} {caseItem.id === 'case-3' || caseItem.id === 'case-011' || caseItem.id === 'case-11' ? 'Passengers' : 'Suspects'}
                 </span>
               </div>
             </div>
@@ -1425,7 +1440,9 @@ export const CaseDetailView: React.FC<CaseDetailViewProps> = ({
             }}
             className={`w-full p-2.5 sm:p-4 rounded-xl border-2 transition-all duration-200 flex items-center justify-between gap-2 sm:gap-3 text-left cursor-pointer group select-none touch-manipulation active:scale-[0.99] ${
               activeSection === 'ledger'
-                ? useCase10Theme
+                ? useCase11Theme
+                  ? 'bg-cyan-950/80 border-cyan-500 shadow-xl shadow-cyan-900/60 ring-2 ring-cyan-500/80'
+                  : useCase10Theme
                   ? 'bg-pink-950/80 border-pink-500 shadow-xl shadow-pink-900/60 ring-2 ring-pink-500/80'
                   : useCase9Theme
                   ? 'bg-orange-950/80 border-orange-500 shadow-xl shadow-orange-900/60 ring-2 ring-orange-500/80'
@@ -1434,7 +1451,9 @@ export const CaseDetailView: React.FC<CaseDetailViewProps> = ({
                   : useCase7Theme
                   ? 'bg-purple-950/80 border-purple-500 shadow-xl shadow-purple-900/60 ring-2 ring-purple-500/80 animate-pumping-purple'
                   : 'bg-amber-950/80 border-amber-500 shadow-xl shadow-amber-900/60 ring-2 ring-amber-500/80 animate-pumping-gold'
-                : useCase10Theme
+                : useCase11Theme
+                  ? 'bg-cyan-950/30 border-cyan-800/80 hover:border-cyan-500 hover:bg-cyan-950/50 text-neutral-300 hover:text-white hover:shadow-lg hover:shadow-cyan-950/50'
+                  : useCase10Theme
                   ? 'bg-pink-950/30 border-pink-800/80 hover:border-pink-500 hover:bg-pink-950/50 text-neutral-300 hover:text-white hover:shadow-lg hover:shadow-pink-950/50'
                   : useCase9Theme
                   ? 'bg-orange-950/30 border-orange-800/80 hover:border-orange-500 hover:bg-orange-950/50 text-neutral-300 hover:text-white hover:shadow-lg hover:shadow-orange-950/50'
@@ -1449,7 +1468,9 @@ export const CaseDetailView: React.FC<CaseDetailViewProps> = ({
               <div
                 className={`w-8 h-8 sm:w-10 sm:h-10 rounded-lg flex items-center justify-center text-xs font-mono font-black shadow-md transition-all shrink-0 ${
                   activeSection === 'ledger'
-                    ? useCase10Theme
+                    ? useCase11Theme
+                      ? 'bg-cyan-500 text-black shadow-cyan-400/50 ring-2 ring-cyan-300'
+                      : useCase10Theme
                       ? 'bg-pink-500 text-white shadow-pink-400/50 ring-2 ring-pink-300'
                       : useCase9Theme
                       ? 'bg-orange-500 text-black shadow-orange-400/50 ring-2 ring-orange-300'
@@ -1458,7 +1479,9 @@ export const CaseDetailView: React.FC<CaseDetailViewProps> = ({
                       : useCase7Theme
                       ? 'bg-purple-500 text-white shadow-purple-400/50 ring-2 ring-purple-300'
                       : 'bg-amber-500 text-black shadow-amber-400/50 ring-2 ring-amber-300'
-                    : useCase10Theme
+                    : useCase11Theme
+                      ? 'bg-cyan-900/80 text-cyan-200 group-hover:bg-cyan-500 group-hover:text-black'
+                      : useCase10Theme
                       ? 'bg-pink-900/80 text-pink-200 group-hover:bg-pink-500 group-hover:text-white'
                       : useCase9Theme
                       ? 'bg-orange-900/80 text-orange-200 group-hover:bg-orange-500 group-hover:text-black'
@@ -1475,14 +1498,14 @@ export const CaseDetailView: React.FC<CaseDetailViewProps> = ({
                 <span className="text-xs sm:text-sm font-black font-display uppercase tracking-tight text-white block truncate">
                   Registry Ledger
                 </span>
-                <span className={`text-[9px] sm:text-[10px] font-mono font-bold ${useCase10Theme ? 'text-pink-200/80' : useCase9Theme ? 'text-orange-200/80' : useCase8Theme ? 'text-emerald-200/80' : useCase7Theme ? 'text-purple-200/80' : 'text-amber-200/80'} block mt-0.5 truncate`}>
-                  Page {currentPage}/{caseItem.totalPages}{!['case-4', 'case-5', 'case-6', 'case-006', 'case-7', 'case-007', 'case-8', 'case-008', 'case-9', 'case-009', 'case-10', 'case-010'].includes(caseItem.id) ? ` • ${remainingSurviving} Remaining` : ''}
+                <span className={`text-[9px] sm:text-[10px] font-mono font-bold ${useCase11Theme ? 'text-cyan-200/80' : useCase10Theme ? 'text-pink-200/80' : useCase9Theme ? 'text-orange-200/80' : useCase8Theme ? 'text-emerald-200/80' : useCase7Theme ? 'text-purple-200/80' : 'text-amber-200/80'} block mt-0.5 truncate`}>
+                  Page {currentPage}/{caseItem.totalPages}{!['case-4', 'case-5', 'case-6', 'case-006', 'case-7', 'case-007', 'case-8', 'case-008', 'case-9', 'case-009', 'case-10', 'case-010', 'case-11', 'case-011'].includes(caseItem.id) ? ` • ${remainingSurviving} Remaining` : ''}
                 </span>
               </div>
             </div>
-            <div className={`${useCase10Theme ? 'text-pink-400' : useCase9Theme ? 'text-orange-400' : useCase8Theme ? 'text-emerald-400' : useCase7Theme ? 'text-purple-400' : 'text-amber-400'} group-hover:text-white pointer-events-none transition-transform duration-200 shrink-0`}>
+            <div className={`${useCase11Theme ? 'text-cyan-400' : useCase10Theme ? 'text-pink-400' : useCase9Theme ? 'text-orange-400' : useCase8Theme ? 'text-emerald-400' : useCase7Theme ? 'text-purple-400' : 'text-amber-400'} group-hover:text-white pointer-events-none transition-transform duration-200 shrink-0`}>
               {activeSection === 'ledger' ? (
-                <ChevronUp className={`w-4 h-4 sm:w-5 sm:h-5 ${useCase10Theme ? 'text-pink-400' : useCase9Theme ? 'text-orange-400' : useCase8Theme ? 'text-emerald-400' : useCase7Theme ? 'text-purple-400' : 'text-amber-400'}`} />
+                <ChevronUp className={`w-4 h-4 sm:w-5 sm:h-5 ${useCase11Theme ? 'text-cyan-400' : useCase10Theme ? 'text-pink-400' : useCase9Theme ? 'text-orange-400' : useCase8Theme ? 'text-emerald-400' : useCase7Theme ? 'text-purple-400' : 'text-amber-400'}`} />
               ) : (
                 <ChevronDown className="w-4 h-4 sm:w-5 sm:h-5" />
               )}
@@ -1569,7 +1592,7 @@ export const CaseDetailView: React.FC<CaseDetailViewProps> = ({
 
       {/* 3. REGISTRY LEDGER (Expandable Panel) */}
       {activeSection === 'ledger' && (
-        <div id="panel-ledger" className={`space-y-4 sm:space-y-6 animate-fade-in border-2 ${useCase10Theme ? 'border-pink-600/70 shadow-[0_0_30px_rgba(236,72,153,0.2)]' : useCase9Theme ? 'border-orange-600/70 shadow-[0_0_30px_rgba(249,115,22,0.2)]' : useCase8Theme ? 'border-emerald-600/70 shadow-[0_0_30px_rgba(34,197,94,0.2)]' : useCase7Theme ? 'border-purple-600/70 shadow-[0_0_30px_rgba(168,85,247,0.2)]' : 'border-amber-600/60'} rounded-2xl p-2.5 sm:p-5 bg-black/40 pb-6 sm:pb-8`}>
+        <div id="panel-ledger" className={`space-y-4 sm:space-y-6 animate-fade-in border-2 ${useCase11Theme ? 'border-cyan-600/70 shadow-[0_0_30px_rgba(6,182,212,0.2)]' : useCase10Theme ? 'border-pink-600/70 shadow-[0_0_30px_rgba(236,72,153,0.2)]' : useCase9Theme ? 'border-orange-600/70 shadow-[0_0_30px_rgba(249,115,22,0.2)]' : useCase8Theme ? 'border-emerald-600/70 shadow-[0_0_30px_rgba(34,197,94,0.2)]' : useCase7Theme ? 'border-purple-600/70 shadow-[0_0_30px_rgba(168,85,247,0.2)]' : 'border-amber-600/60'} rounded-2xl p-2.5 sm:p-5 bg-black/40 pb-6 sm:pb-8`}>
           {/* 60-Name Ledger Container */}
           <div className="bg-neutral-900 border-2 border-neutral-800 rounded-xl p-2.5 sm:p-5 lg:p-6 shadow-xl">
             {/* Sticky Header & Search & Tool Controls (Directly in the header as circled) */}
@@ -1579,10 +1602,10 @@ export const CaseDetailView: React.FC<CaseDetailViewProps> = ({
                   onClick={() => toggleSection('ledger')}
                   className="cursor-pointer select-none group"
                 >
-                  <h2 className={`text-sm sm:text-lg font-black font-display uppercase tracking-tight text-white ${useCase10Theme ? 'group-hover:text-pink-400' : useCase9Theme ? 'group-hover:text-orange-400' : useCase8Theme ? 'group-hover:text-emerald-400' : useCase7Theme ? 'group-hover:text-purple-400' : 'group-hover:text-amber-400'} transition-colors flex items-center gap-1.5 sm:gap-2`}>
-                    <FileSpreadsheet className={`w-3.5 h-3.5 sm:w-5 sm:h-5 ${useCase10Theme ? 'text-pink-400' : useCase9Theme ? 'text-orange-400' : useCase8Theme ? 'text-emerald-400' : useCase7Theme ? 'text-purple-400' : 'text-amber-500'}`} />
+                  <h2 className={`text-sm sm:text-lg font-black font-display uppercase tracking-tight text-white ${useCase11Theme ? 'group-hover:text-cyan-400' : useCase10Theme ? 'group-hover:text-pink-400' : useCase9Theme ? 'group-hover:text-orange-400' : useCase8Theme ? 'group-hover:text-emerald-400' : useCase7Theme ? 'group-hover:text-purple-400' : 'group-hover:text-amber-400'} transition-colors flex items-center gap-1.5 sm:gap-2`}>
+                    <FileSpreadsheet className={`w-3.5 h-3.5 sm:w-5 sm:h-5 ${useCase11Theme ? 'text-cyan-400' : useCase10Theme ? 'text-pink-400' : useCase9Theme ? 'text-orange-400' : useCase8Theme ? 'text-emerald-400' : useCase7Theme ? 'text-purple-400' : 'text-amber-500'}`} />
                     Registry Ledger ({caseItem.namesPerPage} Names • {caseItem.namesPerPage === 50 ? '2 Aisle Sections' : '4 Cols × 15 Rows'})
-                    <span className={`text-[9px] sm:text-xs font-mono ${useCase10Theme ? 'text-pink-400/80' : useCase9Theme ? 'text-orange-400/80' : useCase8Theme ? 'text-emerald-400/80' : useCase7Theme ? 'text-purple-400/80' : 'text-amber-400/80'} font-normal`}>[Click to close]</span>
+                    <span className={`text-[9px] sm:text-xs font-mono ${useCase11Theme ? 'text-cyan-400/80' : useCase10Theme ? 'text-pink-400/80' : useCase9Theme ? 'text-orange-400/80' : useCase8Theme ? 'text-emerald-400/80' : useCase7Theme ? 'text-purple-400/80' : 'text-amber-400/80'} font-normal`}>[Click to close]</span>
                   </h2>
                   <span className="text-[10px] sm:text-xs font-mono font-bold text-neutral-400 uppercase tracking-wide">
                     Click card to apply {selectedTool === 'none' ? 'ERASER' : `${selectedTool.toUpperCase()} TOOL`}
@@ -1591,8 +1614,8 @@ export const CaseDetailView: React.FC<CaseDetailViewProps> = ({
 
                 {/* Right side controls: Search Filter + Sticky Expanding Tool Button in the circled spot */}
                 <div className="flex items-center gap-2 sm:gap-3 flex-wrap">
-                  {/* Search Filter (hidden for Case 4 through Case 10) */}
-                  {!['case-4', 'case-5', 'case-6', 'case-006', 'case-7', 'case-007', 'case-8', 'case-008', 'case-9', 'case-009', 'case-10', 'case-010'].includes(caseItem.id) && (
+                  {/* Search Filter (hidden for Case 4 through Case 11) */}
+                  {!['case-4', 'case-5', 'case-6', 'case-006', 'case-7', 'case-007', 'case-8', 'case-008', 'case-9', 'case-009', 'case-10', 'case-010', 'case-11', 'case-011'].includes(caseItem.id) && (
                     <div className="relative">
                       <Search className="w-3 h-3 sm:w-4 sm:h-4 absolute left-2 sm:left-3 top-1/2 -translate-y-1/2 text-neutral-500" />
                       <input
@@ -1785,7 +1808,7 @@ export const CaseDetailView: React.FC<CaseDetailViewProps> = ({
                       <span className="px-1.5 py-0.5 rounded bg-neutral-900 border border-neutral-800 text-amber-400">
                         ○ {circledTotal}
                       </span>
-                      {!['case-4', 'case-5', 'case-6', 'case-006', 'case-7', 'case-007', 'case-8', 'case-008', 'case-9', 'case-009', 'case-10', 'case-010'].includes(caseItem.id) && (
+                      {!['case-4', 'case-5', 'case-6', 'case-006', 'case-7', 'case-007', 'case-8', 'case-008', 'case-9', 'case-009', 'case-10', 'case-010', 'case-11', 'case-011'].includes(caseItem.id) && (
                         <span className="px-1.5 py-0.5 rounded bg-neutral-900 border border-neutral-800 text-neutral-300">
                           {remainingSurviving} LEFT
                         </span>
@@ -1817,7 +1840,7 @@ export const CaseDetailView: React.FC<CaseDetailViewProps> = ({
               )}
             </div>
 
-            {/* Column labels for Case 4 through Case 10 (Columns 1-4) */}
+            {/* Column labels for Case 4 through Case 11 (Columns 1-4) */}
             {isModernCrossStyle && (
               <div
                 className={`grid ${
@@ -1827,7 +1850,7 @@ export const CaseDetailView: React.FC<CaseDetailViewProps> = ({
                 } gap-1 sm:gap-2.5 lg:gap-3 mb-1.5 font-mono text-[8px] sm:text-[10px] text-neutral-400 text-center font-bold tracking-wider select-none`}
               >
                 {isModernGridLayout && (
-                  <span className={`py-0.5 rounded bg-neutral-950 border ${useCase10Theme ? 'border-pink-600/40 text-pink-400' : useCase9Theme ? 'border-orange-600/40 text-orange-400' : useCase8Theme ? 'border-emerald-600/40 text-emerald-400' : useCase7Theme ? 'border-purple-600/40 text-purple-400' : 'border-amber-600/40 text-amber-400'} font-black`}>
+                  <span className={`py-0.5 rounded bg-neutral-950 border ${useCase11Theme ? 'border-cyan-600/40 text-cyan-400' : useCase10Theme ? 'border-pink-600/40 text-pink-400' : useCase9Theme ? 'border-orange-600/40 text-orange-400' : useCase8Theme ? 'border-emerald-600/40 text-emerald-400' : useCase7Theme ? 'border-purple-600/40 text-purple-400' : 'border-amber-600/40 text-amber-400'} font-black`}>
                     ROW
                   </span>
                 )}
@@ -1838,7 +1861,7 @@ export const CaseDetailView: React.FC<CaseDetailViewProps> = ({
               </div>
             )}
 
-            {/* Suspects Grid (with Row numbers 1-15 down the left for Case 5 through Case 10) */}
+            {/* Suspects Grid (with Row numbers 1-15 down the left for Case 5 through Case 11) */}
             <div
               className={`grid ${
                 isModernGridLayout
@@ -1853,7 +1876,7 @@ export const CaseDetailView: React.FC<CaseDetailViewProps> = ({
                     return (
                       <React.Fragment key={`row-group-${rowNum}`}>
                         <div
-                          className={`flex items-center justify-center font-mono text-[8px] sm:text-xs font-black ${useCase10Theme ? 'text-pink-400 border-pink-600/30' : useCase9Theme ? 'text-orange-400 border-orange-600/30' : useCase8Theme ? 'text-emerald-400 border-emerald-600/30' : useCase7Theme ? 'text-purple-400 border-purple-600/30' : 'text-amber-400 border-amber-600/30'} bg-neutral-950 border rounded py-1 select-none shadow-sm`}
+                          className={`flex items-center justify-center font-mono text-[8px] sm:text-xs font-black ${useCase11Theme ? 'text-cyan-400 border-cyan-600/30' : useCase10Theme ? 'text-pink-400 border-pink-600/30' : useCase9Theme ? 'text-orange-400 border-orange-600/30' : useCase8Theme ? 'text-emerald-400 border-emerald-600/30' : useCase7Theme ? 'text-purple-400 border-purple-600/30' : 'text-amber-400 border-amber-600/30'} bg-neutral-950 border rounded py-1 select-none shadow-sm`}
                           title={`Row ${rowNum}`}
                         >
                           {rowNum}
@@ -1980,7 +2003,9 @@ export const CaseDetailView: React.FC<CaseDetailViewProps> = ({
                           onClick={() => setCurrentPage(block.start)}
                           className={`px-2 py-0.5 rounded text-[9px] font-mono font-bold transition-colors cursor-pointer border ${
                             isActiveBlock
-                              ? useCase10Theme
+                              ? useCase11Theme
+                                ? 'bg-cyan-500/20 text-cyan-300 border-cyan-500/50 shadow-[0_0_8px_rgba(6,182,212,0.3)]'
+                                : useCase10Theme
                                 ? 'bg-pink-500/20 text-pink-300 border-pink-500/50 shadow-[0_0_8px_rgba(236,72,153,0.3)]'
                                 : useCase9Theme
                                 ? 'bg-orange-500/20 text-orange-300 border-orange-500/50 shadow-[0_0_8px_rgba(249,115,22,0.3)]'
@@ -2255,7 +2280,9 @@ export const CaseDetailView: React.FC<CaseDetailViewProps> = ({
               <img
                 src={
                   caseItem.imageUrl ||
-                  (caseItem.id === 'case-010' || caseItem.id === 'case-10'
+                  (caseItem.id === 'case-011' || caseItem.id === 'case-11'
+                    ? '/assets/aistudio/cover_case_11_6524f526.webp'
+                    : caseItem.id === 'case-010' || caseItem.id === 'case-10'
                     ? '/assets/aistudio/case10cover_763dfb1a.webp'
                     : caseItem.id === 'case-009' || caseItem.id === 'case-9'
                     ? '/images/case-9-scene.jpg'
