@@ -123,6 +123,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
     if (caseItem.id === 'case-009' || caseItem.id === 'case-9') return '/images/case-9-scene.jpg';
     if (caseItem.id === 'case-010' || caseItem.id === 'case-10') return '/assets/aistudio/case10cover_763dfb1a.webp';
     if (caseItem.id === 'case-011' || caseItem.id === 'case-11') return '/assets/aistudio/cover_case_11_6524f526.webp';
+    if (caseItem.id === 'case-012' || caseItem.id === 'case-12') return '/assets/aistudio/case_12_cover_68e91d23.webp';
     return '/images/case-1-scene.jpg';
   };
 
@@ -184,6 +185,16 @@ export const LandingView: React.FC<LandingViewProps> = ({
         icon: 'bg-red-600/20 border-red-500/60 text-red-400',
         chevron: 'text-red-400',
         text: 'text-red-400',
+      };
+    }
+    if (newestCase.id === 'case-012' || newestCase.id === 'case-12') {
+      return {
+        border: 'border-yellow-200/90 hover:border-yellow-100',
+        glow: 'shadow-[0_0_30px_rgba(253,224,71,0.32)]',
+        badge: 'bg-gradient-to-r from-yellow-200 via-amber-200 to-yellow-300 text-neutral-950 border-yellow-100',
+        icon: 'bg-yellow-300/20 border-yellow-200/80 text-yellow-200',
+        chevron: 'text-yellow-200',
+        text: 'text-yellow-200',
       };
     }
     if (newestCase.id === 'case-011' || newestCase.id === 'case-11') {
@@ -300,7 +311,9 @@ export const LandingView: React.FC<LandingViewProps> = ({
                   NEW CLASSIFIED DOSSIER ACCESSIBLE
                 </span>
                 <h3 className="text-base sm:text-lg font-black text-white font-display uppercase tracking-tight">
-                  {unlockedCaseBanner === 'case-011' || unlockedCaseBanner === 'case-11'
+                  {unlockedCaseBanner === 'case-012' || unlockedCaseBanner === 'case-12'
+                    ? 'New Year Special Case 12: The Moth Room at Ashcombe Hall is now Unlocked!'
+                    : unlockedCaseBanner === 'case-011' || unlockedCaseBanner === 'case-11'
                     ? 'Case 11: The Last Night on the Black Crow Express is now Unlocked!'
                     : unlockedCaseBanner === 'case-010' || unlockedCaseBanner === 'case-10'
                     ? 'Case 10: The Final Act of the Meridian Circus is now Unlocked!'
@@ -319,7 +332,9 @@ export const LandingView: React.FC<LandingViewProps> = ({
                     : 'Case 3: Jan Never Left the Station is now Unlocked!'}
                 </h3>
                 <p className="text-xs text-neutral-300 font-medium">
-                  {unlockedCaseBanner === 'case-011' || unlockedCaseBanner === 'case-11'
+                  {unlockedCaseBanner === 'case-012' || unlockedCaseBanner === 'case-12'
+                    ? 'New Year Special Edition clearance granted. Enter the Moth Room at Ashcombe Hall and inspect all 2,280 names in the 38-page visitor book.'
+                    : unlockedCaseBanner === 'case-011' || unlockedCaseBanner === 'case-11'
                     ? 'Legendary clearance granted. Board the snowed-in Black Crow Express and investigate the 2,100 names on the passenger list.'
                     : unlockedCaseBanner === 'case-010' || unlockedCaseBanner === 'case-10'
                     ? 'Legendary clearance granted. Investigate the Meridian Circus big top and the 2,100 names in the ticket ledger.'
@@ -348,7 +363,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
                 }}
                 className="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-mono font-black text-xs uppercase tracking-wider transition-colors shadow-lg flex items-center gap-1.5 cursor-pointer min-h-[44px] touch-manipulation active:scale-[0.98]"
               >
-                <span>Solve {unlockedCaseBanner === 'case-011' || unlockedCaseBanner === 'case-11' ? 'Case 11' : unlockedCaseBanner === 'case-010' || unlockedCaseBanner === 'case-10' ? 'Case 10' : unlockedCaseBanner === 'case-009' || unlockedCaseBanner === 'case-9' ? 'Case 9' : unlockedCaseBanner === 'case-008' || unlockedCaseBanner === 'case-8' ? 'Case 8' : unlockedCaseBanner === 'case-007' || unlockedCaseBanner === 'case-7' ? 'Case 7' : unlockedCaseBanner === 'case-006' || unlockedCaseBanner === 'case-6' ? 'Case 6' : unlockedCaseBanner === 'case-5' ? 'Case 5' : unlockedCaseBanner === 'case-4' ? 'Case 4' : 'Case 3'} Now</span>
+                <span>Solve {unlockedCaseBanner === 'case-012' || unlockedCaseBanner === 'case-12' ? 'Case 12' : unlockedCaseBanner === 'case-011' || unlockedCaseBanner === 'case-11' ? 'Case 11' : unlockedCaseBanner === 'case-010' || unlockedCaseBanner === 'case-10' ? 'Case 10' : unlockedCaseBanner === 'case-009' || unlockedCaseBanner === 'case-9' ? 'Case 9' : unlockedCaseBanner === 'case-008' || unlockedCaseBanner === 'case-8' ? 'Case 8' : unlockedCaseBanner === 'case-007' || unlockedCaseBanner === 'case-7' ? 'Case 7' : unlockedCaseBanner === 'case-006' || unlockedCaseBanner === 'case-6' ? 'Case 6' : unlockedCaseBanner === 'case-5' ? 'Case 5' : unlockedCaseBanner === 'case-4' ? 'Case 4' : 'Case 3'} Now</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
               {onDismissUnlockBanner && (
@@ -659,6 +674,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
               const isC9 = c.id === 'case-009' || c.id === 'case-9';
               const isC10 = c.id === 'case-010' || c.id === 'case-10';
               const isC11 = c.id === 'case-011' || c.id === 'case-11';
+              const isC12 = c.id === 'case-012' || c.id === 'case-12';
               const isCase2Solved = allProgress['case-2']?.status === 'solved';
               const isCase3Solved = allProgress['case-3']?.status === 'solved';
               const isCase4Solved = allProgress['case-4']?.status === 'solved';
@@ -668,6 +684,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
               const isCase8Solved = allProgress['case-008']?.status === 'solved' || allProgress['case-8']?.status === 'solved';
               const isCase9Solved = allProgress['case-009']?.status === 'solved' || allProgress['case-9']?.status === 'solved';
               const isCase10Solved = allProgress['case-010']?.status === 'solved' || allProgress['case-10']?.status === 'solved';
+              const isCase11Solved = allProgress['case-011']?.status === 'solved' || allProgress['case-11']?.status === 'solved';
               const isNormallyLocked =
                 (c.id === 'case-3' && !isCase2Solved) ||
                 (c.id === 'case-4' && !isCase3Solved) ||
@@ -677,7 +694,8 @@ export const LandingView: React.FC<LandingViewProps> = ({
                 (isC8 && !isCase7Solved) ||
                 (isC9 && !isCase8Solved) ||
                 (isC10 && !isCase9Solved) ||
-                (isC11 && !isCase10Solved);
+                (isC11 && !isCase10Solved) ||
+                (isC12 && !isCase11Solved);
               const isLocked =
                 !isMaster &&
                 currentDetectiveName?.toLowerCase() !== 'ramazan' &&
@@ -688,6 +706,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
               const pillLabel = `#${numStr.padStart(2, '0')}`;
               const isCurrentHighlight = highlightedCaseId === c.id;
               const isAged = isCaseAgedToRed(c, cProgress, nowMs);
+              const useC12Color = isC12 && !isAged;
               const useC11Color = isC11 && !isAged;
               const useC10Color = isC10 && !isAged;
               const useC9Color = isC9 && !isAged;
@@ -708,6 +727,10 @@ export const LandingView: React.FC<LandingViewProps> = ({
                       ? 'bg-neutral-800/90 hover:bg-neutral-700/90 border border-neutral-600/80 text-neutral-400 hover:text-neutral-200 shadow-sm'
                       : isInProgress
                       ? 'bg-red-950/90 hover:bg-red-900 border-2 border-red-500 text-white shadow-[0_0_12px_rgba(220,38,38,0.5)]'
+                      : useC12Color
+                      ? isLocked
+                        ? 'bg-gradient-to-r from-amber-950/85 to-yellow-950/70 hover:from-amber-900/80 hover:to-yellow-900/70 border border-yellow-200/80 text-yellow-200 hover:text-white shadow-[0_0_10px_rgba(253,224,71,0.3)]'
+                        : 'bg-gradient-to-r from-yellow-200 via-amber-200 to-yellow-300 hover:from-white hover:to-yellow-200 border border-white text-neutral-950 shadow-[0_0_14px_rgba(253,224,71,0.45)]'
                       : useC11Color
                       ? isLocked
                         ? 'bg-cyan-950/60 hover:bg-cyan-900/70 border border-cyan-500/70 text-cyan-300 hover:text-white shadow-[0_0_8px_rgba(6,182,212,0.35)]'
@@ -734,12 +757,18 @@ export const LandingView: React.FC<LandingViewProps> = ({
                       ? 'bg-neutral-900/90 hover:bg-neutral-800 border border-neutral-800 hover:border-amber-700/60 text-neutral-400 hover:text-amber-300'
                       : 'bg-neutral-900 hover:bg-neutral-800 border border-neutral-700 hover:border-neutral-500 text-neutral-200 hover:text-white shadow-sm'
                   }`}
-                  title={`${c.code}: ${c.title} (${isSolved ? 'Solved' : isInProgress ? 'In Progress' : isLocked ? 'Locked' : 'Available'})`}
+                  title={`${c.code}${isC12 ? ' (New Year Special Edition)' : ''}: ${c.title} (${isSolved ? 'Solved' : isInProgress ? 'In Progress' : isLocked ? 'Locked' : 'Available'})`}
                 >
                   {isSolved ? (
                     <Check className="w-3.5 h-3.5 text-neutral-400 stroke-[3] shrink-0" />
                   ) : isInProgress ? (
                     <span className="w-2 h-2 rounded-full bg-red-500 animate-pulse shrink-0" />
+                  ) : useC12Color ? (
+                    isLocked ? (
+                      <Lock className="w-3 h-3 text-yellow-200 shrink-0" />
+                    ) : (
+                      <Sparkles className="w-3 h-3 text-neutral-950 fill-neutral-950 shrink-0" />
+                    )
                   ) : useC11Color ? (
                     isLocked ? (
                       <Lock className="w-3 h-3 text-cyan-400 shrink-0" />
@@ -779,6 +808,16 @@ export const LandingView: React.FC<LandingViewProps> = ({
                   )}
 
                   <span>{pillLabel}</span>
+
+                  {isC12 && !isSolved && (
+                    <span className={`text-[9px] font-black uppercase px-1 py-0.5 rounded leading-none ${
+                      isCurrentHighlight || (!isLocked && useC12Color)
+                        ? 'bg-neutral-950 text-yellow-200'
+                        : 'bg-yellow-200/20 text-yellow-200 border border-yellow-200/50'
+                    }`}>
+                      ★
+                    </span>
+                  )}
 
                   <span className="hidden xl:inline text-[10px] font-normal opacity-75 truncate max-w-[85px]">
                     {c.title.split(' ')[0]}
@@ -843,6 +882,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
               const isC9 = c.id === 'case-009' || c.id === 'case-9';
               const isC10 = c.id === 'case-010' || c.id === 'case-10';
               const isC11 = c.id === 'case-011' || c.id === 'case-11';
+              const isC12 = c.id === 'case-012' || c.id === 'case-12';
               const isC2Solved = allProgress['case-2']?.status === 'solved';
               const isC3Solved = allProgress['case-3']?.status === 'solved';
               const isC4Solved = allProgress['case-4']?.status === 'solved';
@@ -852,6 +892,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
               const isC8Solved = allProgress['case-008']?.status === 'solved' || allProgress['case-8']?.status === 'solved';
               const isC9Solved = allProgress['case-009']?.status === 'solved' || allProgress['case-9']?.status === 'solved';
               const isC10Solved = allProgress['case-010']?.status === 'solved' || allProgress['case-10']?.status === 'solved';
+              const isC11Solved = allProgress['case-011']?.status === 'solved' || allProgress['case-11']?.status === 'solved';
               const isNormallyLocked =
                 (c.id === 'case-3' && !isC2Solved) ||
                 (c.id === 'case-4' && !isC3Solved) ||
@@ -861,12 +902,14 @@ export const LandingView: React.FC<LandingViewProps> = ({
                 (isC8 && !isC7Solved) ||
                 (isC9 && !isC8Solved) ||
                 (isC10 && !isC9Solved) ||
-                (isC11 && !isC10Solved);
+                (isC11 && !isC10Solved) ||
+                (isC12 && !isC11Solved);
               const isLocked =
                 !isMaster &&
                 currentDetectiveName?.toLowerCase() !== 'ramazan' &&
                 isNormallyLocked;
               const isAged = isCaseAgedToRed(c, cProgress, nowMs);
+              const useC12 = isC12 && !isAged;
               const useC11 = isC11 && !isAged;
               const useC10 = isC10 && !isAged;
               const useC9 = isC9 && !isAged;
@@ -880,6 +923,8 @@ export const LandingView: React.FC<LandingViewProps> = ({
 
               const borderClass = isSolved
                 ? 'border-neutral-600/80 hover:border-neutral-400'
+                : useC12
+                ? 'border-yellow-200 hover:border-white shadow-[0_0_22px_rgba(253,224,71,0.38)] ring-1 ring-yellow-100/50'
                 : useC11
                 ? 'border-cyan-400/90 hover:border-cyan-300 shadow-[0_0_16px_rgba(6,182,212,0.3)]'
                 : useC10
@@ -898,6 +943,8 @@ export const LandingView: React.FC<LandingViewProps> = ({
 
               const badgeColorClass = isSolved
                 ? 'bg-neutral-900/90 text-neutral-300 border-neutral-600/80'
+                : useC12
+                ? 'bg-gradient-to-r from-yellow-200 to-amber-200 text-neutral-950 border-white'
                 : useC11
                 ? 'bg-cyan-950/90 text-cyan-300 border-cyan-400/70'
                 : useC10
@@ -919,7 +966,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
                   type="button"
                   onClick={() => handleQuickJump(c.id)}
                   className={`group relative snap-start shrink-0 w-[164px] sm:w-[200px] lg:w-[220px] aspect-[16/10] rounded-xl overflow-hidden border-2 bg-neutral-950 text-left cursor-pointer transition-[transform,border-color,opacity] duration-150 active:scale-[0.97] touch-manipulation ${borderClass}`}
-                  title={`${c.code}: ${c.title}`}
+                  title={`${c.code}${isC12 ? ' • New Year Special Edition' : ''}: ${c.title}`}
                 >
                   <img
                     src={getCaseCoverUrl(c)}
@@ -936,6 +983,9 @@ export const LandingView: React.FC<LandingViewProps> = ({
                     }`}
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/25 to-black/35 pointer-events-none" />
+                  {useC12 && !isSolved && (
+                    <div className="absolute top-0 left-0 right-0 h-[3px] bg-gradient-to-r from-amber-300 via-white to-yellow-300 pointer-events-none" />
+                  )}
 
                   {/* Top Row: Case Number + Status Chip */}
                   <div className="absolute top-1.5 left-1.5 right-1.5 flex items-center justify-between gap-1 pointer-events-none">
@@ -956,8 +1006,14 @@ export const LandingView: React.FC<LandingViewProps> = ({
                         <span>Live</span>
                       </span>
                     ) : isLocked ? (
-                      <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-black/80 border border-amber-500/50 text-amber-300 text-[8px] sm:text-[9px] font-mono font-black uppercase leading-none">
+                      <span className={`inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-black/80 border text-[8px] sm:text-[9px] font-mono font-black uppercase leading-none ${isC12 ? 'border-yellow-200/70 text-yellow-200' : 'border-amber-500/50 text-amber-300'}`}>
                         <Lock className="w-2.5 h-2.5" />
+                        {isC12 && <span>NYE</span>}
+                      </span>
+                    ) : isC12 ? (
+                      <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full text-[8px] sm:text-[9px] font-mono font-black uppercase leading-none border bg-gradient-to-r from-yellow-200 via-amber-200 to-yellow-300 text-neutral-950 border-white">
+                        <Sparkles className="w-2.5 h-2.5 text-neutral-950 fill-neutral-950" />
+                        <span>SPECIAL</span>
                       </span>
                     ) : !isAged && (useC11 || useC10 || useC9 || useC8 || useC7) ? (
                       <span
@@ -1018,7 +1074,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
                     <span
                       className={`px-2 py-0.5 rounded-full border text-[9px] sm:text-[10px] font-mono font-black uppercase tracking-wider ${newestAccentClass.badge}`}
                     >
-                      NEW
+                      {newestCase && (newestCase.id === 'case-012' || newestCase.id === 'case-12') ? 'NEW YEAR SPECIAL' : 'NEW'}
                     </span>
                   )}
                 </div>
@@ -1062,6 +1118,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
             const isCase9 = caseItem.id === 'case-009' || caseItem.id === 'case-9';
             const isCase10 = caseItem.id === 'case-010' || caseItem.id === 'case-10';
             const isCase11 = caseItem.id === 'case-011' || caseItem.id === 'case-11';
+            const isCase12 = caseItem.id === 'case-012' || caseItem.id === 'case-12';
             const isCase2Solved = allProgress['case-2']?.status === 'solved';
             const isCase3Solved = allProgress['case-3']?.status === 'solved';
             const isCase4Solved = allProgress['case-4']?.status === 'solved';
@@ -1071,6 +1128,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
             const isCase8Solved = allProgress['case-008']?.status === 'solved' || allProgress['case-8']?.status === 'solved';
             const isCase9Solved = allProgress['case-009']?.status === 'solved' || allProgress['case-9']?.status === 'solved';
             const isCase10Solved = allProgress['case-010']?.status === 'solved' || allProgress['case-10']?.status === 'solved';
+            const isCase11Solved = allProgress['case-011']?.status === 'solved' || allProgress['case-11']?.status === 'solved';
             const isNormallyLocked =
               (isCase3 && !isCase2Solved) ||
               (isCase4 && !isCase3Solved) ||
@@ -1080,7 +1138,8 @@ export const LandingView: React.FC<LandingViewProps> = ({
               (isCase8 && !isCase7Solved) ||
               (isCase9 && !isCase8Solved) ||
               (isCase10 && !isCase9Solved) ||
-              (isCase11 && !isCase10Solved);
+              (isCase11 && !isCase10Solved) ||
+              (isCase12 && !isCase11Solved);
             const isLocked =
               !isMaster &&
               currentDetectiveName?.toLowerCase() !== 'ramazan' &&
@@ -1092,6 +1151,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
             const sceneImage = getCaseCoverUrl(caseItem);
 
             const isAgedToRed = isCaseAgedToRed(caseItem, progress, nowMs);
+            const useCase12Theme = isCase12 && !isAgedToRed;
             const useCase11Theme = isCase11 && !isAgedToRed;
             const useCase10Theme = isCase10 && !isAgedToRed;
             const useCase9Theme = isCase9 && !isAgedToRed;
@@ -1105,9 +1165,15 @@ export const LandingView: React.FC<LandingViewProps> = ({
               <div
                 key={caseItem.id}
                 id={`featured-case-card-${caseItem.id}`}
-                className={`perf-card-offscreen scroll-mt-24 sm:scroll-mt-28 relative bg-[#17171a] border-y-4 sm:border-2 sm:border-y-4 rounded-none sm:rounded-2xl overflow-hidden shadow-2xl transition-[transform,border-color,opacity] duration-200 ${
+                className={`perf-card-offscreen scroll-mt-24 sm:scroll-mt-28 relative border-y-4 sm:border-2 sm:border-y-4 rounded-none sm:rounded-2xl overflow-hidden shadow-2xl transition-[transform,border-color,opacity] duration-200 ${
+                  useCase12Theme
+                    ? 'bg-gradient-to-b from-[#1d180d] via-[#151416] to-[#17130c]'
+                    : 'bg-[#17171a]'
+                } ${
                   isHighlighted
-                    ? useCase11Theme
+                    ? useCase12Theme
+                      ? 'ring-4 ring-yellow-200 border-white shadow-[0_0_65px_rgba(253,224,71,0.9)] scale-[1.01]'
+                      : useCase11Theme
                       ? 'ring-4 ring-cyan-400 border-cyan-300 shadow-[0_0_60px_rgba(6,182,212,0.95)] scale-[1.01]'
                       : useCase10Theme
                       ? 'ring-4 ring-pink-400 border-pink-300 shadow-[0_0_60px_rgba(236,72,153,0.95)] scale-[1.01]'
@@ -1120,6 +1186,8 @@ export const LandingView: React.FC<LandingViewProps> = ({
                       : useCase5Or6Theme
                       ? 'ring-4 ring-amber-400 border-amber-300 shadow-[0_0_60px_rgba(245,158,11,0.95)] scale-[1.01]'
                       : 'ring-4 ring-red-500 border-red-400 shadow-[0_0_60px_rgba(239,68,68,0.9)] scale-[1.01]'
+                    : useCase12Theme
+                    ? 'border-yellow-200 sm:border-yellow-200/90 sm:border-y-yellow-200 hover:border-white shadow-[0_0_45px_rgba(253,224,71,0.45),0_0_85px_rgba(245,158,11,0.22)] ring-1 ring-yellow-100/70 animate-border-aura-pulse motion-reduce:animate-none'
                     : useCase11Theme
                     ? 'border-cyan-500 sm:border-cyan-500/90 sm:border-y-cyan-500 hover:border-cyan-400 shadow-[0_0_40px_rgba(6,182,212,0.55),0_0_80px_rgba(14,165,233,0.3)] ring-1 ring-cyan-400/60 animate-border-aura-pulse motion-reduce:animate-none'
                     : useCase10Theme
@@ -1141,6 +1209,30 @@ export const LandingView: React.FC<LandingViewProps> = ({
                     : 'border-red-600 sm:border-neutral-800 sm:border-y-red-600 hover:border-neutral-700'
                 }`}
               >
+                {/* Case 12 New Year Special Edition Champagne-Gold Laser Beams & Ribbon Banner */}
+                {useCase12Theme && (
+                  <>
+                    <div className="absolute top-0 left-0 right-0 h-[4px] bg-gradient-to-r from-amber-400 via-yellow-100 to-amber-400 overflow-hidden z-20 pointer-events-none shadow-[0_0_14px_rgba(253,224,71,0.95)]">
+                      <div className="w-1/2 h-full bg-gradient-to-r from-transparent via-white to-transparent shadow-[0_0_16px_rgba(255,255,255,1),0_0_24px_rgba(253,224,71,1)] animate-laser-scan-h motion-reduce:hidden" />
+                    </div>
+                    <div className="absolute bottom-0 left-0 right-0 h-[4px] bg-gradient-to-r from-amber-400 via-yellow-100 to-amber-400 overflow-hidden z-20 pointer-events-none shadow-[0_0_14px_rgba(253,224,71,0.95)]">
+                      <div className="w-1/2 h-full bg-gradient-to-r from-transparent via-white to-transparent shadow-[0_0_16px_rgba(255,255,255,1),0_0_24px_rgba(253,224,71,1)] animate-laser-scan-h-reverse motion-reduce:hidden" />
+                    </div>
+                  </>
+                )}
+
+                {isCase12 && (
+                  <div className={`w-full px-3 sm:px-6 py-2 flex items-center justify-center gap-2 border-b text-center font-mono text-[10px] sm:text-xs font-black uppercase tracking-[0.18em] ${
+                    useCase12Theme
+                      ? 'bg-gradient-to-r from-amber-950/90 via-yellow-200/20 to-amber-950/90 border-yellow-200/40 text-yellow-100'
+                      : 'bg-neutral-900/90 border-red-700/50 text-red-200'
+                  }`}>
+                    <Sparkles className={`w-3.5 h-3.5 shrink-0 ${useCase12Theme ? 'text-yellow-200 fill-yellow-200' : 'text-red-400'}`} />
+                    <span className="truncate">New Year Special Edition • Special Case #12 • 38 Pages</span>
+                    <Sparkles className={`w-3.5 h-3.5 shrink-0 ${useCase12Theme ? 'text-yellow-200 fill-yellow-200' : 'text-red-400'}`} />
+                  </div>
+                )}
+
                 {/* Case 11 Glowing Cyan Laser Scanning Beams on Top & Bottom Borders */}
                 {useCase11Theme && (
                   <>
@@ -1247,6 +1339,10 @@ export const LandingView: React.FC<LandingViewProps> = ({
                               ? isLocked
                                 ? 'bg-gradient-to-tr from-neutral-700/20 to-neutral-900/40'
                                 : 'bg-gradient-to-tr from-amber-600/30 to-red-600/30'
+                              : useCase12Theme
+                              ? isLocked
+                                ? 'bg-gradient-to-tr from-neutral-700/20 to-neutral-900/40'
+                                : 'bg-gradient-to-tr from-yellow-200/45 via-amber-200/35 to-yellow-400/45'
                               : useCase11Theme
                               ? isLocked
                                 ? 'bg-gradient-to-tr from-neutral-700/20 to-neutral-900/40'
@@ -1278,7 +1374,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
                         {/* Top Crime Scene Header Overlay Chips */}
                         <div className="absolute top-2 left-2 right-2 sm:top-2.5 sm:left-2.5 sm:right-2.5 z-20 flex items-center justify-between pointer-events-none">
                           <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-black/90 border border-neutral-700 text-[10px] sm:text-[11px] font-mono font-black uppercase text-neutral-200 shadow-md">
-                            <span className={useCase11Theme ? 'text-cyan-400 font-black' : useCase10Theme ? 'text-pink-400 font-black' : useCase9Theme ? 'text-orange-400 font-black' : useCase8Theme ? 'text-emerald-400 font-black' : useCase7Theme ? 'text-purple-400 font-black' : useCase5Or6Theme ? 'text-amber-400 font-black' : 'text-red-400 font-black'}>{formattedCaseBadge}</span>
+                            <span className={useCase12Theme ? 'text-yellow-200 font-black' : useCase11Theme ? 'text-cyan-400 font-black' : useCase10Theme ? 'text-pink-400 font-black' : useCase9Theme ? 'text-orange-400 font-black' : useCase8Theme ? 'text-emerald-400 font-black' : useCase7Theme ? 'text-purple-400 font-black' : useCase5Or6Theme ? 'text-amber-400 font-black' : 'text-red-400 font-black'}>{formattedCaseBadge}</span>
                             <span className="text-neutral-600">•</span>
                             {isLocked ? (
                               <span className="text-amber-400 flex items-center gap-1">
@@ -1307,6 +1403,12 @@ export const LandingView: React.FC<LandingViewProps> = ({
                               <span className="px-2 py-0.5 rounded bg-amber-500 text-black font-mono font-black text-[9px] uppercase tracking-wider shadow-md flex items-center gap-1 border border-amber-300">
                                 <Key className="w-2.5 h-2.5 text-black" />
                                 <span>MASTER ACCESS</span>
+                              </span>
+                            )}
+                            {useCase12Theme && !isLocked && progress.status !== 'solved' && (
+                              <span className="px-2.5 py-0.5 rounded-full bg-gradient-to-r from-yellow-200 via-amber-200 to-yellow-300 text-neutral-950 font-mono font-black text-[9px] uppercase tracking-wider shadow-lg shadow-yellow-300/50 animate-pulse motion-reduce:animate-none flex items-center gap-1 border border-white">
+                                <Sparkles className="w-2.5 h-2.5 text-neutral-950 fill-neutral-950" />
+                                <span>SPECIAL</span>
                               </span>
                             )}
                             {useCase11Theme && !isLocked && progress.status !== 'solved' && (
@@ -1358,10 +1460,10 @@ export const LandingView: React.FC<LandingViewProps> = ({
                         </div>
 
                         {/* Forensic Corner Target Brackets */}
-                        <div className={`absolute top-1.5 left-1.5 w-3 h-3 border-t-2 border-l-2 ${isLocked ? (useCase11Theme ? 'border-cyan-600' : useCase10Theme ? 'border-pink-600' : useCase9Theme ? 'border-orange-600' : useCase8Theme ? 'border-emerald-600' : useCase7Theme ? 'border-purple-600' : 'border-amber-600') : useCase11Theme ? 'border-cyan-400' : useCase10Theme ? 'border-pink-400' : useCase9Theme ? 'border-orange-400' : useCase8Theme ? 'border-emerald-400' : useCase7Theme ? 'border-purple-400' : useCase5Or6Theme ? 'border-amber-400' : 'border-red-500'} z-20 pointer-events-none`} />
-                        <div className={`absolute top-1.5 right-1.5 w-3 h-3 border-t-2 border-r-2 ${isLocked ? (useCase11Theme ? 'border-cyan-600' : useCase10Theme ? 'border-pink-600' : useCase9Theme ? 'border-orange-600' : useCase8Theme ? 'border-emerald-600' : useCase7Theme ? 'border-purple-600' : 'border-amber-600') : useCase11Theme ? 'border-cyan-400' : useCase10Theme ? 'border-pink-400' : useCase9Theme ? 'border-orange-400' : useCase8Theme ? 'border-emerald-400' : useCase7Theme ? 'border-purple-400' : useCase5Or6Theme ? 'border-amber-400' : 'border-red-500'} z-20 pointer-events-none`} />
-                        <div className={`absolute bottom-1.5 left-1.5 w-3 h-3 border-b-2 border-l-2 ${isLocked ? (useCase11Theme ? 'border-cyan-600' : useCase10Theme ? 'border-pink-600' : useCase9Theme ? 'border-orange-600' : useCase8Theme ? 'border-emerald-600' : useCase7Theme ? 'border-purple-600' : 'border-amber-600') : useCase11Theme ? 'border-cyan-400' : useCase10Theme ? 'border-pink-400' : useCase9Theme ? 'border-orange-400' : useCase8Theme ? 'border-emerald-400' : useCase7Theme ? 'border-purple-400' : useCase5Or6Theme ? 'border-amber-400' : 'border-red-500'} z-20 pointer-events-none`} />
-                        <div className={`absolute bottom-1.5 right-1.5 w-3 h-3 border-b-2 border-r-2 ${isLocked ? (useCase11Theme ? 'border-cyan-600' : useCase10Theme ? 'border-pink-600' : useCase9Theme ? 'border-orange-600' : useCase8Theme ? 'border-emerald-600' : useCase7Theme ? 'border-purple-600' : 'border-amber-600') : useCase11Theme ? 'border-cyan-400' : useCase10Theme ? 'border-pink-400' : useCase9Theme ? 'border-orange-400' : useCase8Theme ? 'border-emerald-400' : useCase7Theme ? 'border-purple-400' : useCase5Or6Theme ? 'border-amber-400' : 'border-red-500'} z-20 pointer-events-none`} />
+                        <div className={`absolute top-1.5 left-1.5 w-3 h-3 border-t-2 border-l-2 ${isLocked ? (useCase12Theme ? 'border-yellow-200/80' : useCase11Theme ? 'border-cyan-600' : useCase10Theme ? 'border-pink-600' : useCase9Theme ? 'border-orange-600' : useCase8Theme ? 'border-emerald-600' : useCase7Theme ? 'border-purple-600' : 'border-amber-600') : useCase12Theme ? 'border-yellow-200' : useCase11Theme ? 'border-cyan-400' : useCase10Theme ? 'border-pink-400' : useCase9Theme ? 'border-orange-400' : useCase8Theme ? 'border-emerald-400' : useCase7Theme ? 'border-purple-400' : useCase5Or6Theme ? 'border-amber-400' : 'border-red-500'} z-20 pointer-events-none`} />
+                        <div className={`absolute top-1.5 right-1.5 w-3 h-3 border-t-2 border-r-2 ${isLocked ? (useCase12Theme ? 'border-yellow-200/80' : useCase11Theme ? 'border-cyan-600' : useCase10Theme ? 'border-pink-600' : useCase9Theme ? 'border-orange-600' : useCase8Theme ? 'border-emerald-600' : useCase7Theme ? 'border-purple-600' : 'border-amber-600') : useCase12Theme ? 'border-yellow-200' : useCase11Theme ? 'border-cyan-400' : useCase10Theme ? 'border-pink-400' : useCase9Theme ? 'border-orange-400' : useCase8Theme ? 'border-emerald-400' : useCase7Theme ? 'border-purple-400' : useCase5Or6Theme ? 'border-amber-400' : 'border-red-500'} z-20 pointer-events-none`} />
+                        <div className={`absolute bottom-1.5 left-1.5 w-3 h-3 border-b-2 border-l-2 ${isLocked ? (useCase12Theme ? 'border-yellow-200/80' : useCase11Theme ? 'border-cyan-600' : useCase10Theme ? 'border-pink-600' : useCase9Theme ? 'border-orange-600' : useCase8Theme ? 'border-emerald-600' : useCase7Theme ? 'border-purple-600' : 'border-amber-600') : useCase12Theme ? 'border-yellow-200' : useCase11Theme ? 'border-cyan-400' : useCase10Theme ? 'border-pink-400' : useCase9Theme ? 'border-orange-400' : useCase8Theme ? 'border-emerald-400' : useCase7Theme ? 'border-purple-400' : useCase5Or6Theme ? 'border-amber-400' : 'border-red-500'} z-20 pointer-events-none`} />
+                        <div className={`absolute bottom-1.5 right-1.5 w-3 h-3 border-b-2 border-r-2 ${isLocked ? (useCase12Theme ? 'border-yellow-200/80' : useCase11Theme ? 'border-cyan-600' : useCase10Theme ? 'border-pink-600' : useCase9Theme ? 'border-orange-600' : useCase8Theme ? 'border-emerald-600' : useCase7Theme ? 'border-purple-600' : 'border-amber-600') : useCase12Theme ? 'border-yellow-200' : useCase11Theme ? 'border-cyan-400' : useCase10Theme ? 'border-pink-400' : useCase9Theme ? 'border-orange-400' : useCase8Theme ? 'border-emerald-400' : useCase7Theme ? 'border-purple-400' : useCase5Or6Theme ? 'border-amber-400' : 'border-red-500'} z-20 pointer-events-none`} />
 
                         {/* Image Container with full object-cover filling frame */}
                         <div className="relative w-full h-full rounded-lg overflow-hidden bg-black flex items-center justify-center aspect-video md:aspect-square">
@@ -1384,7 +1486,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
                                 <Lock className="w-5 h-5 sm:w-6 sm:h-6" />
                               </div>
                               <span className="text-[9px] sm:text-[10px] font-mono font-black uppercase tracking-widest text-amber-300 bg-black/80 px-2 py-0.5 sm:px-2.5 sm:py-1 rounded border border-neutral-800">
-                                {isCase11 ? 'COMPLETE CASE 10' : isCase10 ? 'COMPLETE CASE 9' : isCase9 ? 'COMPLETE CASE 8' : isCase8 ? 'COMPLETE CASE 7' : isCase7 ? 'COMPLETE CASE 6' : isCase6 ? 'COMPLETE CASE 5' : isCase5 ? 'COMPLETE CASE 4' : isCase4 ? 'COMPLETE CASE 3' : 'COMPLETE CASE 2'}
+                                {isCase12 ? 'COMPLETE CASE 11' : isCase11 ? 'COMPLETE CASE 10' : isCase10 ? 'COMPLETE CASE 9' : isCase9 ? 'COMPLETE CASE 8' : isCase8 ? 'COMPLETE CASE 7' : isCase7 ? 'COMPLETE CASE 6' : isCase6 ? 'COMPLETE CASE 5' : isCase5 ? 'COMPLETE CASE 4' : isCase4 ? 'COMPLETE CASE 3' : 'COMPLETE CASE 2'}
                               </span>
                             </div>
                           )}
@@ -1415,7 +1517,9 @@ export const LandingView: React.FC<LandingViewProps> = ({
                             {/* Large High-Contrast Case Badge */}
                             <div
                               className={`inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl font-mono font-black tracking-wider uppercase shadow-xl transition-[transform,border-color] duration-150 ${
-                                useCase11Theme
+                                useCase12Theme
+                                  ? 'bg-gradient-to-r from-yellow-200 via-amber-100 to-yellow-300 text-neutral-950 border-2 border-white shadow-[0_0_24px_rgba(253,224,71,0.55)]'
+                                  : useCase11Theme
                                   ? 'bg-gradient-to-r from-cyan-600 via-sky-500 to-cyan-700 text-black border-2 border-cyan-200 shadow-[0_0_20px_rgba(6,182,212,0.6)]'
                                   : useCase10Theme
                                   ? 'bg-gradient-to-r from-pink-600 via-fuchsia-500 to-pink-700 text-white border-2 border-pink-300 shadow-[0_0_20px_rgba(236,72,153,0.6)]'
@@ -1438,15 +1542,15 @@ export const LandingView: React.FC<LandingViewProps> = ({
                                 {formattedCaseBadge}
                               </span>
                               <span className="text-[10px] sm:text-xs opacity-80 font-bold hidden xs:inline">
-                                DOSSIER
+                                {isCase12 ? 'SPECIAL' : 'DOSSIER'}
                               </span>
                             </div>
 
                             {/* Clear Status Indicator alongside the Case Number */}
                             {isLocked ? (
-                              <span className={`text-[10px] sm:text-xs font-mono font-black uppercase tracking-wider ${useCase11Theme ? 'text-cyan-300 bg-cyan-950/80 border-cyan-500/60 shadow-cyan-950/50' : useCase10Theme ? 'text-pink-300 bg-pink-950/80 border-pink-500/60 shadow-pink-950/50' : useCase9Theme ? 'text-orange-300 bg-orange-950/80 border-orange-500/60 shadow-orange-950/50' : useCase8Theme ? 'text-emerald-300 bg-emerald-950/80 border-emerald-500/60 shadow-emerald-950/50' : useCase7Theme ? 'text-purple-300 bg-purple-950/80 border-purple-500/60 shadow-purple-950/50' : 'text-amber-400 bg-amber-950/80 border-amber-600/60'} px-2.5 py-1 sm:py-1.5 rounded-lg border flex items-center gap-1.5 shadow-sm`}>
-                                <Lock className={`w-3.5 h-3.5 ${useCase11Theme ? 'text-cyan-400' : useCase10Theme ? 'text-pink-400' : useCase9Theme ? 'text-orange-400' : useCase8Theme ? 'text-emerald-400' : useCase7Theme ? 'text-purple-400' : 'text-amber-400'} shrink-0`} />
-                                <span>{isCase11 ? 'LOCKED (SOLVE CASE 10)' : isCase10 ? 'LOCKED (SOLVE CASE 9)' : isCase9 ? 'LOCKED (SOLVE CASE 8)' : isCase8 ? 'LOCKED (SOLVE CASE 7)' : isCase7 ? 'LOCKED (SOLVE CASE 6)' : isCase6 ? 'LOCKED (SOLVE CASE 5)' : isCase5 ? 'LOCKED (SOLVE CASE 4)' : isCase4 ? 'LOCKED (SOLVE CASE 3)' : 'LOCKED (SOLVE CASE 2)'}</span>
+                              <span className={`text-[10px] sm:text-xs font-mono font-black uppercase tracking-wider ${useCase12Theme ? 'text-yellow-200 bg-amber-950/85 border-yellow-200/70 shadow-yellow-950/50' : useCase11Theme ? 'text-cyan-300 bg-cyan-950/80 border-cyan-500/60 shadow-cyan-950/50' : useCase10Theme ? 'text-pink-300 bg-pink-950/80 border-pink-500/60 shadow-pink-950/50' : useCase9Theme ? 'text-orange-300 bg-orange-950/80 border-orange-500/60 shadow-orange-950/50' : useCase8Theme ? 'text-emerald-300 bg-emerald-950/80 border-emerald-500/60 shadow-emerald-950/50' : useCase7Theme ? 'text-purple-300 bg-purple-950/80 border-purple-500/60 shadow-purple-950/50' : 'text-amber-400 bg-amber-950/80 border-amber-600/60'} px-2.5 py-1 sm:py-1.5 rounded-lg border flex items-center gap-1.5 shadow-sm`}>
+                                <Lock className={`w-3.5 h-3.5 ${useCase12Theme ? 'text-yellow-200' : useCase11Theme ? 'text-cyan-400' : useCase10Theme ? 'text-pink-400' : useCase9Theme ? 'text-orange-400' : useCase8Theme ? 'text-emerald-400' : useCase7Theme ? 'text-purple-400' : 'text-amber-400'} shrink-0`} />
+                                <span>{isCase12 ? 'LOCKED (SOLVE CASE 11)' : isCase11 ? 'LOCKED (SOLVE CASE 10)' : isCase10 ? 'LOCKED (SOLVE CASE 9)' : isCase9 ? 'LOCKED (SOLVE CASE 8)' : isCase8 ? 'LOCKED (SOLVE CASE 7)' : isCase7 ? 'LOCKED (SOLVE CASE 6)' : isCase6 ? 'LOCKED (SOLVE CASE 5)' : isCase5 ? 'LOCKED (SOLVE CASE 4)' : isCase4 ? 'LOCKED (SOLVE CASE 3)' : 'LOCKED (SOLVE CASE 2)'}</span>
                               </span>
                             ) : progress.status === 'in_progress' ? (
                               <span className="text-[10px] sm:text-xs font-mono font-black uppercase tracking-wider text-white px-2.5 py-1 sm:py-1.5 rounded-lg bg-red-600 border border-red-400 flex items-center gap-1.5 shadow-md shadow-red-950/60 animate-pulse">
@@ -1461,6 +1565,18 @@ export const LandingView: React.FC<LandingViewProps> = ({
                             ) : (
                               <span className="text-[10px] sm:text-xs font-mono font-bold uppercase text-neutral-300 px-2.5 py-1 sm:py-1.5 rounded-lg bg-neutral-900 border border-neutral-700">
                                 READY TO INVESTIGATE
+                              </span>
+                            )}
+
+                            {/* Permanent Special Case Tag for Case 12 */}
+                            {isCase12 && (
+                              <span className={`relative inline-flex items-center gap-1 px-2.5 py-1 sm:py-1.5 rounded-full text-[10px] sm:text-xs font-mono font-black uppercase tracking-wider border ${
+                                useCase12Theme
+                                  ? 'bg-gradient-to-r from-yellow-200 via-amber-200 to-yellow-300 text-neutral-950 shadow-lg shadow-yellow-300/45 border-white'
+                                  : 'bg-neutral-900 text-yellow-200 border-yellow-200/50'
+                              }`}>
+                                <Sparkles className={`w-3 h-3 ${useCase12Theme ? 'text-neutral-950 fill-neutral-950' : 'text-yellow-200'}`} />
+                                <span>SPECIAL CASE</span>
                               </span>
                             )}
 
@@ -1612,7 +1728,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
                         <div className="hidden sm:flex items-center gap-1.5 text-[10px] sm:text-xs font-mono uppercase font-bold text-neutral-400">
                           <Users className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-red-500 shrink-0" />
                           <span>
-                            {caseItem.suspects.length} {isCase3 || isCase6 || isCase11 ? 'PASSENGERS' : isCase4 ? 'GUILD MEMBERS' : isCase8 ? 'TICKET HOLDERS' : isCase9 ? 'VISITORS' : isCase10 ? 'SPECTATORS' : 'GUESTS'} • {caseItem.clues.length} CLUES • {caseItem.totalPages} PAGES
+                            {caseItem.suspects.length} {isCase3 || isCase6 || isCase11 ? 'PASSENGERS' : isCase4 ? 'GUILD MEMBERS' : isCase8 ? 'TICKET HOLDERS' : isCase9 || isCase12 ? 'VISITORS' : isCase10 ? 'SPECTATORS' : 'GUESTS'} • {caseItem.clues.length} CLUES • {caseItem.totalPages} PAGES
                           </span>
                         </div>
 
@@ -1624,32 +1740,34 @@ export const LandingView: React.FC<LandingViewProps> = ({
                             className="w-full sm:w-auto inline-flex items-center justify-center gap-2 sm:gap-3 bg-neutral-900 hover:bg-neutral-800 text-amber-400 font-black px-6 sm:px-8 py-3 rounded-xl text-xs sm:text-sm font-mono uppercase tracking-wider transition-[transform,border-color,background-color] duration-150 cursor-pointer border border-amber-600/50 hover:border-amber-500 shadow-md touch-manipulation min-h-[44px] active:scale-[0.98] shrink-0"
                           >
                             <Lock className="w-4 h-4 text-amber-400" />
-                            <span>{isCase11 ? 'Locked • Solve Case 10 First' : isCase10 ? 'Locked • Solve Case 9 First' : isCase9 ? 'Locked • Solve Case 8 First' : isCase8 ? 'Locked • Solve Case 7 First' : isCase7 ? 'Locked • Solve Case 6 First' : isCase6 ? 'Locked • Solve Case 5 First' : isCase5 ? 'Locked • Solve Case 4 First' : isCase4 ? 'Locked • Solve Case 3 First' : 'Locked • Solve Case 2 First'}</span>
+                            <span>{isCase12 ? 'Locked • Solve Case 11 First' : isCase11 ? 'Locked • Solve Case 10 First' : isCase10 ? 'Locked • Solve Case 9 First' : isCase9 ? 'Locked • Solve Case 8 First' : isCase8 ? 'Locked • Solve Case 7 First' : isCase7 ? 'Locked • Solve Case 6 First' : isCase6 ? 'Locked • Solve Case 5 First' : isCase5 ? 'Locked • Solve Case 4 First' : isCase4 ? 'Locked • Solve Case 3 First' : 'Locked • Solve Case 2 First'}</span>
                           </button>
                         ) : progress.status === 'in_progress' ? (
                           <button
                             id={`landing-solve-the-case-btn-${caseItem.id}`}
                             type="button"
                             onClick={() => onSelectCase(caseItem)}
-                            className={`w-full sm:w-auto inline-flex items-center justify-center gap-2 sm:gap-3 text-white font-black px-6 sm:px-10 py-3 rounded-xl text-xs sm:text-base font-mono uppercase tracking-wider sm:tracking-widest transition-[transform,opacity,border-color] duration-150 cursor-pointer shadow-lg hover:scale-[1.02] active:scale-[0.98] touch-manipulation min-h-[44px] shrink-0 ${
-                              useCase11Theme
-                                ? 'bg-gradient-to-r from-cyan-600 via-sky-600 to-cyan-700 hover:from-cyan-500 hover:to-sky-500 border border-cyan-300 shadow-cyan-950/60'
+                            className={`w-full sm:w-auto inline-flex items-center justify-center gap-2 sm:gap-3 font-black px-6 sm:px-10 py-3 rounded-xl text-xs sm:text-base font-mono uppercase tracking-wider sm:tracking-widest transition-[transform,opacity,border-color] duration-150 cursor-pointer shadow-lg hover:scale-[1.02] active:scale-[0.98] touch-manipulation min-h-[44px] shrink-0 ${
+                              useCase12Theme
+                                ? 'bg-gradient-to-r from-yellow-200 via-amber-200 to-yellow-300 hover:from-white hover:to-yellow-200 text-neutral-950 border border-white shadow-yellow-950/50'
+                                : useCase11Theme
+                                ? 'bg-gradient-to-r from-cyan-600 via-sky-600 to-cyan-700 hover:from-cyan-500 hover:to-sky-500 text-white border border-cyan-300 shadow-cyan-950/60'
                                 : useCase10Theme
-                                ? 'bg-gradient-to-r from-pink-600 via-fuchsia-600 to-pink-700 hover:from-pink-500 hover:to-fuchsia-500 border border-pink-300 shadow-pink-950/60'
+                                ? 'bg-gradient-to-r from-pink-600 via-fuchsia-600 to-pink-700 hover:from-pink-500 hover:to-fuchsia-500 text-white border border-pink-300 shadow-pink-950/60'
                                 : useCase9Theme
-                                ? 'bg-gradient-to-r from-orange-600 via-amber-600 to-orange-700 hover:from-orange-500 hover:to-amber-500 border border-orange-300 shadow-orange-950/60'
+                                ? 'bg-gradient-to-r from-orange-600 via-amber-600 to-orange-700 hover:from-orange-500 hover:to-amber-500 text-white border border-orange-300 shadow-orange-950/60'
                                 : useCase8Theme
-                                ? 'bg-gradient-to-r from-emerald-600 via-green-600 to-emerald-700 hover:from-emerald-500 hover:to-green-500 border border-emerald-300 shadow-emerald-950/60'
+                                ? 'bg-gradient-to-r from-emerald-600 via-green-600 to-emerald-700 hover:from-emerald-500 hover:to-green-500 text-white border border-emerald-300 shadow-emerald-950/60'
                                 : useCase7Theme
-                                ? 'bg-gradient-to-r from-purple-600 via-fuchsia-600 to-purple-700 hover:from-purple-500 hover:to-fuchsia-500 border border-purple-300 shadow-purple-950/60'
+                                ? 'bg-gradient-to-r from-purple-600 via-fuchsia-600 to-purple-700 hover:from-purple-500 hover:to-fuchsia-500 text-white border border-purple-300 shadow-purple-950/60'
                                 : useCase5Or6Theme
-                                ? 'bg-gradient-to-r from-amber-500 via-amber-600 to-yellow-600 hover:from-amber-400 hover:to-yellow-500 border border-yellow-300 shadow-amber-950/60'
-                                : 'bg-red-600 hover:bg-red-500 shadow-red-950/50 border border-red-400'
+                                ? 'bg-gradient-to-r from-amber-500 via-amber-600 to-yellow-600 hover:from-amber-400 hover:to-yellow-500 text-white border border-yellow-300 shadow-amber-950/60'
+                                : 'bg-red-600 hover:bg-red-500 text-white shadow-red-950/50 border border-red-400'
                             }`}
                           >
-                            <ShieldAlert className="w-4 h-4 sm:w-5 sm:h-5 text-white shrink-0" />
+                            <ShieldAlert className={`w-4 h-4 sm:w-5 sm:h-5 ${useCase12Theme ? 'text-neutral-950' : 'text-white'} shrink-0`} />
                             <span>Resume {caseItem.code}</span>
-                            <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-white shrink-0" />
+                            <ArrowRight className={`w-3.5 h-3.5 sm:w-4 sm:h-4 ${useCase12Theme ? 'text-neutral-950' : 'text-white'} shrink-0`} />
                           </button>
                         ) : progress.status === 'solved' ? (
                           <button
@@ -1668,7 +1786,9 @@ export const LandingView: React.FC<LandingViewProps> = ({
                             type="button"
                             onClick={() => onSelectCase(caseItem)}
                             className={`w-full sm:w-auto inline-flex items-center justify-center gap-2 sm:gap-3 font-black px-6 sm:px-10 py-3 rounded-xl text-xs sm:text-base font-mono uppercase tracking-wider sm:tracking-widest transition-[transform,opacity,border-color] duration-150 cursor-pointer shadow-lg hover:scale-[1.02] active:scale-[0.98] touch-manipulation min-h-[44px] shrink-0 ${
-                              useCase11Theme
+                              useCase12Theme
+                                ? 'bg-gradient-to-r from-yellow-200 via-amber-100 to-yellow-300 hover:from-white hover:to-yellow-200 text-neutral-950 border border-white ring-2 ring-yellow-200/80 shadow-[0_0_28px_rgba(253,224,71,0.5)] animate-[pulse_3s_ease-in-out_infinite]'
+                                : useCase11Theme
                                 ? 'bg-gradient-to-r from-cyan-500 via-sky-400 to-cyan-600 hover:from-cyan-400 hover:to-sky-300 text-black border border-cyan-200 ring-2 ring-cyan-400/70 shadow-[0_0_25px_rgba(6,182,212,0.6)] animate-[pulse_3s_ease-in-out_infinite]'
                                 : useCase10Theme
                                 ? 'bg-gradient-to-r from-pink-600 via-fuchsia-500 to-pink-700 hover:from-pink-500 hover:to-fuchsia-400 text-white border border-pink-300 ring-2 ring-pink-400/70 shadow-[0_0_25px_rgba(236,72,153,0.6)] animate-[pulse_3s_ease-in-out_infinite]'
@@ -1685,9 +1805,9 @@ export const LandingView: React.FC<LandingViewProps> = ({
                                 : 'bg-red-600 hover:bg-red-500 text-white shadow-red-950/50 border border-red-400'
                             }`}
                           >
-                            <ShieldAlert className={`w-4 h-4 sm:w-5 sm:h-5 ${useCase5Theme || useCase11Theme ? 'text-black' : 'text-white'} shrink-0 ${useCase4Theme || useCase5Theme || useCase7Theme || useCase8Theme || useCase9Theme || useCase10Theme || useCase11Theme ? 'animate-bounce motion-reduce:animate-none' : ''}`} />
-                            <span>Solve {caseItem.code}</span>
-                            <ArrowRight className={`w-3.5 h-3.5 sm:w-4 sm:h-4 ${useCase5Theme || useCase11Theme ? 'text-black' : 'text-white'} shrink-0`} />
+                            <ShieldAlert className={`w-4 h-4 sm:w-5 sm:h-5 ${useCase5Theme || useCase11Theme || useCase12Theme ? 'text-black' : 'text-white'} shrink-0 ${useCase4Theme || useCase5Theme || useCase7Theme || useCase8Theme || useCase9Theme || useCase10Theme || useCase11Theme || useCase12Theme ? 'animate-bounce motion-reduce:animate-none' : ''}`} />
+                            <span>{isCase12 ? 'Solve Special Case 12' : `Solve ${caseItem.code}`}</span>
+                            <ArrowRight className={`w-3.5 h-3.5 sm:w-4 sm:h-4 ${useCase5Theme || useCase11Theme || useCase12Theme ? 'text-black' : 'text-white'} shrink-0`} />
                           </button>
                         )}
                       </div>
@@ -1735,7 +1855,11 @@ export const LandingView: React.FC<LandingViewProps> = ({
                 {lockedModalCase.title} is Locked
               </h3>
               <p className="text-xs sm:text-sm text-neutral-300 leading-relaxed font-medium">
-                {lockedModalCase.id === 'case-011' || lockedModalCase.id === 'case-11' ? (
+                {lockedModalCase.id === 'case-012' || lockedModalCase.id === 'case-12' ? (
+                  <>
+                    To unlock the New Year Special Edition and investigate the 2,280 visitors in Case 12: The Moth Room at Ashcombe Hall, you must first apprehend the culprit in <strong>Case 11: The Last Night on the Black Crow Express</strong>.
+                  </>
+                ) : lockedModalCase.id === 'case-011' || lockedModalCase.id === 'case-11' ? (
                   <>
                     To board the snowed-in Black Crow Express and investigate the 2,100 passengers in Case 11, you must first apprehend the culprit in <strong>Case 10: The Final Act of the Meridian Circus</strong>.
                   </>
@@ -1786,7 +1910,9 @@ export const LandingView: React.FC<LandingViewProps> = ({
                 type="button"
                 onClick={() => {
                   const targetCaseId =
-                    lockedModalCase.id === 'case-011' || lockedModalCase.id === 'case-11'
+                    lockedModalCase.id === 'case-012' || lockedModalCase.id === 'case-12'
+                      ? 'case-011'
+                      : lockedModalCase.id === 'case-011' || lockedModalCase.id === 'case-11'
                       ? 'case-010'
                       : lockedModalCase.id === 'case-010' || lockedModalCase.id === 'case-10'
                       ? 'case-009'
@@ -1809,7 +1935,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
                 }}
                 className="w-full sm:w-1/2 py-2.5 px-4 rounded-xl bg-red-600 hover:bg-red-500 text-white font-mono font-black text-xs uppercase tracking-wider transition-colors shadow-lg flex items-center justify-center gap-1.5 cursor-pointer"
               >
-                <span>Play {(lockedModalCase.id === 'case-011' || lockedModalCase.id === 'case-11') ? 'Case 10' : (lockedModalCase.id === 'case-010' || lockedModalCase.id === 'case-10') ? 'Case 9' : (lockedModalCase.id === 'case-009' || lockedModalCase.id === 'case-9') ? 'Case 8' : (lockedModalCase.id === 'case-008' || lockedModalCase.id === 'case-8') ? 'Case 7' : (lockedModalCase.id === 'case-007' || lockedModalCase.id === 'case-7') ? 'Case 6' : (lockedModalCase.id === 'case-006' || lockedModalCase.id === 'case-6') ? 'Case 5' : lockedModalCase.id === 'case-5' ? 'Case 4' : lockedModalCase.id === 'case-4' ? 'Case 3' : 'Case 2'}</span>
+                <span>Play {(lockedModalCase.id === 'case-012' || lockedModalCase.id === 'case-12') ? 'Case 11' : (lockedModalCase.id === 'case-011' || lockedModalCase.id === 'case-11') ? 'Case 10' : (lockedModalCase.id === 'case-010' || lockedModalCase.id === 'case-10') ? 'Case 9' : (lockedModalCase.id === 'case-009' || lockedModalCase.id === 'case-9') ? 'Case 8' : (lockedModalCase.id === 'case-008' || lockedModalCase.id === 'case-8') ? 'Case 7' : (lockedModalCase.id === 'case-007' || lockedModalCase.id === 'case-7') ? 'Case 6' : (lockedModalCase.id === 'case-006' || lockedModalCase.id === 'case-6') ? 'Case 5' : lockedModalCase.id === 'case-5' ? 'Case 4' : lockedModalCase.id === 'case-4' ? 'Case 3' : 'Case 2'}</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
             </div>

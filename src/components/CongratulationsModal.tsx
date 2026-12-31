@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 import confetti from 'canvas-confetti';
-import { Trophy, CheckCircle, Clock, Lock, RotateCcw, MapPin, Calendar, Unlock, ArrowRight, Play } from 'lucide-react';
+import { Trophy, CheckCircle, Clock, Lock, RotateCcw, MapPin, Calendar, Unlock, ArrowRight, Play, Sparkles } from 'lucide-react';
 import { CaseData, CaseProgress } from '../types';
 import { formatTime } from '../utils/storage';
 import { CASE_OUTROS } from '../data/outros';
@@ -64,6 +64,7 @@ export const CongratulationsModal: React.FC<CongratulationsModalProps> = ({
   const isCase9 = caseItem.id === 'case-009' || caseItem.id === 'case-9';
   const isCase10 = caseItem.id === 'case-010' || caseItem.id === 'case-10';
   const isCase11 = caseItem.id === 'case-011' || caseItem.id === 'case-11';
+  const isCase12 = caseItem.id === 'case-012' || caseItem.id === 'case-12';
   const hasOutro = Boolean(CASE_OUTROS[caseItem.id]);
 
   return (
@@ -73,16 +74,18 @@ export const CongratulationsModal: React.FC<CongratulationsModalProps> = ({
     >
       <div className="bg-neutral-900 border-2 border-emerald-500 rounded-2xl max-w-lg w-full p-6 sm:p-8 shadow-2xl relative overflow-hidden text-neutral-100 max-h-[90vh] overflow-y-auto">
         {/* Top Accent Line */}
-        <div className="absolute top-0 left-0 right-0 h-2 bg-emerald-500" />
+        <div className={`absolute top-0 left-0 right-0 h-2 ${isCase12 ? 'bg-gradient-to-r from-amber-300 via-yellow-100 to-amber-400' : 'bg-emerald-500'}`} />
 
         {/* Icon & Title */}
         <div className="text-center mb-6">
-          <div className="w-16 h-16 rounded-full bg-emerald-600 text-white mx-auto flex items-center justify-center mb-4 shadow-xl">
-            <Trophy className="w-8 h-8 animate-bounce" />
+          <div className={`w-16 h-16 rounded-full mx-auto flex items-center justify-center mb-4 shadow-xl ${isCase12 ? 'bg-gradient-to-br from-yellow-200 via-amber-300 to-yellow-500 text-neutral-950' : 'bg-emerald-600 text-white'}`}>
+            {isCase12 ? <Sparkles className="w-8 h-8 animate-bounce" /> : <Trophy className="w-8 h-8 animate-bounce" />}
           </div>
-          <span className="text-xs font-mono font-black uppercase tracking-widest text-emerald-400 block mb-1">
-            {isCase11
-              ? 'LEGENDARY INVESTIGATION SOLVED • ALL CASES COMPLETE'
+          <span className={`text-xs font-mono font-black uppercase tracking-widest block mb-1 ${isCase12 ? 'text-yellow-200' : 'text-emerald-400'}`}>
+            {isCase12
+              ? 'NEW YEAR SPECIAL EDITION SOLVED • ALL CASES COMPLETE'
+              : isCase11
+              ? 'LEGENDARY INVESTIGATION SOLVED'
               : isCase10
               ? 'LEGENDARY INVESTIGATION SOLVED'
               : isCase9
@@ -369,6 +372,36 @@ export const CongratulationsModal: React.FC<CongratulationsModalProps> = ({
                 className="w-full sm:w-auto px-4 py-2 rounded-lg bg-gradient-to-r from-cyan-600 to-sky-600 hover:from-cyan-500 hover:to-sky-500 text-white font-mono font-black text-xs uppercase tracking-wider transition-all shadow-md flex items-center justify-center gap-1.5 cursor-pointer shrink-0"
               >
                 <span>Launch Case 11</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </button>
+            )}
+          </div>
+        )}
+
+        {/* Case 12 New Year Special Edition Unlock Banner for Case 11 completion */}
+        {isCase11 && (
+          <div className="bg-gradient-to-r from-amber-950/95 via-neutral-950 to-yellow-950/80 border-2 border-yellow-200/80 p-4 rounded-xl mb-6 shadow-xl flex flex-col sm:flex-row items-center justify-between gap-3 shadow-[0_0_28px_rgba(253,224,71,0.3)]">
+            <div className="flex items-center gap-3 text-left">
+              <div className="w-10 h-10 rounded-lg bg-yellow-300/20 border border-yellow-200 flex items-center justify-center text-yellow-200 shrink-0 shadow-lg">
+                <Sparkles className="w-5 h-5 animate-pulse" />
+              </div>
+              <div>
+                <span className="text-[10px] font-mono font-black uppercase tracking-widest text-yellow-200 block">
+                  NEW YEAR SPECIAL EDITION UNLOCKED: CASE 12
+                </span>
+                <h4 className="text-xs sm:text-sm font-black text-white uppercase tracking-tight">
+                  Case 12: The Moth Room at Ashcombe Hall
+                </h4>
+              </div>
+            </div>
+            {onGoToNextCase && (
+              <button
+                id="modal-launch-case-12-btn"
+                type="button"
+                onClick={() => onGoToNextCase('case-012')}
+                className="w-full sm:w-auto px-4 py-2 rounded-lg bg-gradient-to-r from-yellow-200 via-amber-200 to-yellow-400 hover:from-white hover:to-yellow-300 text-neutral-950 font-mono font-black text-xs uppercase tracking-wider transition-all shadow-md flex items-center justify-center gap-1.5 cursor-pointer shrink-0"
+              >
+                <span>Launch Case 12</span>
                 <ArrowRight className="w-3.5 h-3.5" />
               </button>
             )}

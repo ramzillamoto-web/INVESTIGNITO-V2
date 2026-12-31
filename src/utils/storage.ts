@@ -13,7 +13,7 @@ export interface SessionData {
 }
 
 const VALID_VIEWS: ViewMode[] = ['how_to_play', 'case_detail'];
-const VALID_CASE_IDS = ['case-1', 'case-2', 'case-3', 'case-4', 'case-5', 'case-006', 'case-6', 'case-007', 'case-7', 'case-008', 'case-8', 'case-009', 'case-9', 'case-010', 'case-10', 'case-011', 'case-11'];
+const VALID_CASE_IDS = ['case-1', 'case-2', 'case-3', 'case-4', 'case-5', 'case-006', 'case-6', 'case-007', 'case-7', 'case-008', 'case-8', 'case-009', 'case-9', 'case-010', 'case-10', 'case-011', 'case-11', 'case-012', 'case-12'];
 
 export function loadSession(): SessionData | null {
   try {

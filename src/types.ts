@@ -64,7 +64,7 @@ export interface CaseData {
   code: string;
   title: string;
   tagline: string;
-  difficulty: 'Tutorial / Novice' | 'Challenging' | 'Mastermind' | 'Grandmaster' | 'Grandmaster+' | 'Legendary';
+  difficulty: 'Tutorial / Novice' | 'Challenging' | 'Mastermind' | 'Grandmaster' | 'Grandmaster+' | 'Legendary' | 'Legendary+';
   estimatedTime: string;
   dateAdded: string;
   victim: string;
